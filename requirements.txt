@@ -1,0 +1,27 @@
+# UI 框架
+PySide6==6.11.3
+shiboken6==6.11.3
+
+# 全局热键 / 输入监听
+pynput==1.8.2
+
+# Windows COM 调用
+comtypes==1.5.0
+
+# 屏幕截图
+mss==10.2.0
+
+# OCR 引擎（pip 安装；自带 numpy/onnxruntime/Pillow/pyclipper/upolygon
+# 及模型下载源 modelscope-hub/huggingface-hub）
+oxocr>=0.1.1
+
+# 网络请求(翻译功能)
+requests==2.32.3
+
+# LaTeX 公式渲染与预览（ziamath 自带 ziafont；pillow_lunasvg 为
+# Pillow 的 SVG 解码插件，PNG 栅格化导出用）
+ziamath>=0.13
+pillow-lunasvg>=0.1.1
+
+# 打包发布
+pyinstaller

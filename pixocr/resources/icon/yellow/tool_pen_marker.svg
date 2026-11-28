@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="30" viewBox="0 0 80 30">
+  <line 
+    x1="10" y1="15" 
+    x2="70" y2="15" 
+    stroke="#FFF700" 
+    stroke-width="20" 
+    stroke-linecap="butt" 
+    opacity="0.8"
+  />
+</svg>

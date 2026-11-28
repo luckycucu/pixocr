@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="30" viewBox="0 0 80 30">
+  <g fill="none" stroke="#3C3C43" stroke-width="1.5"
+     stroke-linejoin="miter" stroke-miterlimit="2"
+     transform="translate(4,1.5) scale(0.90)">
+    <polygon points="40,2 72,15 40,28 8,15"/>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="30px" height="30px"
+ viewBox="0 0 50 50"
+ xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" baseProfile="tiny">
+<title>marker_1_star10_hollow</title>
+<desc>Generated with Qt</desc>
+<defs>
+</defs>
+<g fill="none" stroke="black" stroke-width="1" fill-rule="evenodd" stroke-linecap="square" stroke-linejoin="bevel" transform="translate(8.75,8.75) scale(0.65)" >
+
+<g fill="none" stroke="#000000" stroke-opacity="1" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+</g>
+
+<g fill="none" stroke="#4096ff" stroke-opacity="1" stroke-width="2" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<polygon fill-rule="evenodd" vector-effect="none" points="25,1.5 30.0833,9.35512 38.813,5.9881 38.3083,15.3309 47.3498,17.7381 41.45,25 47.3498,32.2619 38.3083,34.6691 38.813,44.0119 30.0833,40.6449 25,48.5 19.9167,40.6449 11.187,44.0119 11.6917,34.6691 2.65017,32.2619 8.55,25 2.65017,17.7381 11.6917,15.3309 11.187,5.9881 19.9167,9.35512 " />
+</g>
+
+<g fill="none" stroke="#000000" stroke-opacity="1" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+</g>
+
+<g fill="none" stroke="#4096ff" stroke-opacity="1" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Arial" font-size="29" font-weight="400" font-style="normal" 
+>
+<text fill="#4096ff" fill-opacity="1" stroke="none" xml:space="preserve" x="16.9375" y="35.0469" font-family="Arial" font-size="29" font-weight="400" font-style="normal" 
+ >1</text>
+</g>
+</g>
+</svg>
