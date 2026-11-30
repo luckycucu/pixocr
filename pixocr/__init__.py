@@ -16,6 +16,23 @@ _FALLBACK_VERSION = "0.0.0"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+def _ensure_stdio():
+    """打包为 windowed 时 sys.stdout/sys.stderr 为 None：第三方库（tqdm——
+    modelscope/huggingface 下载进度、logging.StreamHandler）直接向其 write
+    会抛 AttributeError，模型下载即栽在这里（命令行运行有控制台故不受影响）。
+    兜底重定向到空设备，仅在流缺失时生效，不影响控制台运行。"""
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:
+            try:
+                setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+            except Exception:  # noqa: BLE001 兜底失败也不再雪上加霜
+                pass
+
+
+# 导入期执行：任何 pixocr.* 子模块（及其第三方依赖）被导入前，标准流已就绪
+_ensure_stdio()
+
+
 def _warn(message):
     """版本信息异常只提示不中断。GUI 打包为 windowed 时 sys.stderr 可能为 None。"""
     try:
