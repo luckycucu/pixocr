@@ -413,7 +413,10 @@ class ModelInfoDialog(QDialog):
         self.setObjectName("modelInfoDialog")
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setModal(True)
+        # 窗口级模态：只锁住设置窗口层级，不阻塞独立顶层窗口。
+        # 截图遮罩与 OCR 窗口均无父窗口，F4 时仍可正常交互（应用级模态会
+        # 禁用整个进程的窗口，导致遮罩可见但无法框选，即「卡死」）。
+        self.setWindowModality(Qt.WindowModal)
         self.setFixedWidth(460)
         screen = self.screen() or QApplication.primaryScreen()
         if screen is not None:
@@ -670,6 +673,8 @@ class OcrModelPage(BaseSettingsPage):
         self._copy_worker: ModelCopyWorker | None = None
         self._progress_dlg: QProgressDialog | None = None
         self._pending_dir: Path | None = None
+        # 模型信息弹窗（open() 异步显示，须持有引用防止 Python 端回收）
+        self._info_dialog: ModelInfoDialog | None = None
         super().__init__(config, parent)
 
     # ── 构建 ──
@@ -958,12 +963,37 @@ class OcrModelPage(BaseSettingsPage):
         self.btn_browse_dir.setEnabled(True)
 
     def _on_show_info(self, name: str):
-        """弹出模型信息弹窗（数据取自当前卡片，与列表展示一致）。"""
+        """弹出模型信息弹窗（数据取自当前卡片，与列表展示一致）。
+
+        使用窗口级模态 + 异步 open()：弹窗保持打开的同时，全屏截图遮罩
+        （独立顶层窗口，不在设置窗口层级内）仍可正常框选/识别；exec()
+        默认是应用级模态，会禁用遮罩输入（表现为卡死）。open() 立即返回，
+        故弹窗必须由本页持有引用，并在 finished 后释放。
+        """
         card = self._cards.get(name)
         if card is None:
             return
-        ModelInfoDialog(card.info, card.detail, card.installed,
-                        card.is_current, lang=self._lang, parent=self).exec()
+        existing = self._info_dialog
+        if existing is not None:
+            try:
+                if existing.isVisible():
+                    existing.raise_()
+                    existing.activateWindow()
+                    return
+            except RuntimeError:      # C++ 对象已析构（防御）
+                self._info_dialog = None
+        dlg = ModelInfoDialog(card.info, card.detail, card.installed,
+                              card.is_current, lang=self._lang, parent=self)
+        dlg.finished.connect(
+            lambda _result, d=dlg: self._clear_info_dialog(d))
+        self._info_dialog = dlg
+        dlg.open()
+
+    def _clear_info_dialog(self, dlg: ModelInfoDialog):
+        """模型信息弹窗关闭：释放引用并销毁实例。"""
+        if self._info_dialog is dlg:
+            self._info_dialog = None
+        dlg.deleteLater()
 
     def _on_download(self, name: str):
         if name in self._workers:

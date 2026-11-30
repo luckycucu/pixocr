@@ -19,7 +19,9 @@ from pixocr.core.ocr.model_registry import ensure_default_model_dir
 
 import shiboken6
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QSharedMemory, QPoint, QThread, QTimer, Signal, QEvent, QUrl
+from PySide6.QtCore import (
+    QSharedMemory, QPoint, QThread, QTimer, Signal, QEvent, QUrl, Qt,
+)
 from PySide6.QtGui import QPixmap, QImage, QDesktopServices
 
 from pixocr import __version__
@@ -40,6 +42,42 @@ from pixocr.utils.utils import save_history, trim_working_set
 
 # 启动预热延迟（ms）：让托盘与热键先就位，再付一次性初始化成本
 WARMUP_DELAY_MS = 1200
+
+# 关闭应用级模态弹窗后延迟启动窗口动作（ms）：让弹窗真正从桌面合成层
+# 消失，避免被截进截图底图
+_MODAL_RETRY_DELAY_MS = 50
+# 模态弹窗关闭重试上限：防御 closeEvent 拒绝关闭的弹窗造成死循环
+_MODAL_DISMISS_LIMIT = 4
+
+
+def _after_dismissing_modals(action):
+    """等应用级模态弹窗退出后执行 action（截图 / OCR / 贴图 / 剪贴板窗口）。
+
+    Qt 的 QDialog.exec()、QMessageBox、非原生 QFileDialog 默认是应用级模态：
+    其存在期间新建的遮罩/贴图/工具窗口虽然能正常显示，却被 Qt 禁用输入——
+    全屏遮罩可见但鼠标键盘无响应，表现为「卡死」；按 ESC 关掉弹窗后遮罩
+    才恢复输入。这里在启动新窗口前先关闭最上层应用级模态弹窗，等其嵌套
+    事件循环退出后再执行动作。
+
+    窗口级模态（如模型复制进度框）只阻塞其父窗口，不影响遮罩，保持原样。
+    重试有上限：弹窗拒绝关闭时放弃本次操作，绝不显示不可交互的遮罩。
+    """
+    def attempt(remaining: int, dismissed: bool):
+        modal = QApplication.activeModalWidget()
+        if modal is None or modal.windowModality() == Qt.WindowModal:
+            if dismissed:
+                # 等一帧让弹窗从桌面消失，再抓帧/开窗
+                QTimer.singleShot(_MODAL_RETRY_DELAY_MS, action)
+            else:
+                action()
+            return
+        if remaining <= 0:
+            print("[PixOCR] 模态弹窗未能关闭，已取消本次快捷键操作")
+            return
+        modal.close()
+        QTimer.singleShot(0, lambda: attempt(remaining - 1, True))
+
+    attempt(_MODAL_DISMISS_LIMIT, False)
 
 
 class _DesktopCaptureWorker(QThread):
@@ -181,14 +219,20 @@ class PixOCRApp:
     # ==================== 截图 ====================
 
     def start_region_screenshot(self):
-        """启动区域截图：后台抓帧完成后弹出跨屏遮罩"""
+        """启动区域截图：先让开应用级模态弹窗，再抓帧弹出跨屏遮罩"""
+        _after_dismissing_modals(self._start_region_screenshot)
+
+    def _start_region_screenshot(self):
         if not self._begin_desktop_capture():
             return
         self._capture_worker = _DesktopCaptureWorker()
         self._start_capture_worker()
 
     def start_ocr_recognition(self):
-        """OCR：进入 OCR 专用框选模式（禁用智能框选）"""
+        """OCR：先让开应用级模态弹窗，再进入 OCR 专用框选模式"""
+        _after_dismissing_modals(self._start_ocr_capture)
+
+    def _start_ocr_capture(self):
         if not self._begin_desktop_capture():
             return
         self._capture_worker = _DesktopCaptureWorker(for_ocr=True)
@@ -244,6 +288,9 @@ class PixOCRApp:
 
     def start_fullscreen_screenshot(self):
         """全屏截图 → 直接贴图（范围由设置决定：鼠标所在屏 / 所有屏幕）"""
+        _after_dismissing_modals(self._start_fullscreen_screenshot)
+
+    def _start_fullscreen_screenshot(self):
         if self.config.fullscreen_scope == "all":
             monitors = enum_monitors()
             bbox = bounding_box(monitors)
@@ -397,6 +444,10 @@ class PixOCRApp:
     # ==================== 剪贴板记录 ====================
 
     def open_clipboard_history(self):
+        """打开剪贴板记录窗口（先让开应用级模态弹窗）"""
+        _after_dismissing_modals(self._start_clipboard_history)
+
+    def _start_clipboard_history(self):
         """打开剪贴板记录窗口（常驻单实例：首次创建，之后仅显示/刷新）。"""
         win = self._clipboard_window
         if win is not None and not shiboken6.isValid(win):

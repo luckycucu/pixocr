@@ -149,7 +149,19 @@ def main() -> int:
     assert kv.get("原始开源日期") == "2023-05-29"
     assert kv.get("当前作者") == "luckycucu"
     assert kv.get("当前开源日期") == "2025-05-17"
+    assert dlg.windowModality() == Qt.WindowModal, \
+        "模型信息弹窗应为窗口级模态（应用级模态会阻塞截图遮罩）"
     print("[5] 模型信息弹窗内容完整")
+
+    # ── 5b. 信息弹窗异步 open()：持有引用，关闭后释放 ──
+    page._on_show_info("duguang_ocr_small")
+    info = page._info_dialog
+    assert info is not None and info.isVisible(), "信息弹窗应以 open() 异步显示"
+    assert info.windowModality() == Qt.WindowModal
+    info.reject()
+    app.processEvents()
+    assert page._info_dialog is None, "弹窗关闭后应释放引用"
+    print("[5b] 信息弹窗窗口级模态与异步引用管理正确")
 
     # ── 6. 筛选：家族 + 语言 + 已下载 ──
     idx = page.combo_family.findData("indra_ocr")
