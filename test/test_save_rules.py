@@ -104,6 +104,7 @@ for theme in ("light", "dark"):
     style.set_active(theme)
     dlg = SaveRulesDialog()
     show_hidden(dlg)
+    check(f"[{theme}] window modal", dlg.windowModality() == Qt.WindowModal)
 
     names = [w for w in dlg.findChildren(QLabel) if w.objectName() == "infoVarName"]
     descs = [w for w in dlg.findChildren(QLabel) if w.objectName() == "infoVarDesc"]

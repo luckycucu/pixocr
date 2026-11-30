@@ -11,10 +11,11 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QRectF, QPointF
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap, QImage
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QSizePolicy, QPushButton, QFileDialog, QMessageBox,
+    QWidget, QVBoxLayout, QSizePolicy, QPushButton, QFileDialog,
 )
 
 from pixocr.ui.ocr.base import _title_bar_frame, _save_format_menu
+from pixocr.ui.widgets import message_dialog
 
 
 class ImageViewer(QWidget):
@@ -190,5 +191,5 @@ class ScreenshotPanel(QWidget):
             if not img.save(path, fmt):
                 raise OSError(f"QImage.save({fmt}) failed")
         except Exception as e:  # noqa: BLE001 磁盘/格式错误统一提示
-            QMessageBox.warning(self, "PixOCR",
-                                self.tr("保存失败：{0}").format(e))
+            message_dialog.show_error(
+                self, "PixOCR", self.tr("保存失败：{0}").format(e))

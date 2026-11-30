@@ -20,9 +20,10 @@ AppConfig._dir = tempfile.mkdtemp(prefix="pixocr_test_")
 AppConfig._path = os.path.join(AppConfig._dir, "config.json")
 os.environ["OXOCR_MODEL_DIR"] = tempfile.mkdtemp(prefix="pixocr_test_models_")
 
-from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
+from PySide6.QtWidgets import QApplication, QLabel
 from PySide6.QtCore import Qt
 
+import pixocr.ui.settings.ocr_model_page as page_mod
 from pixocr.core.ocr.model_registry import (
     DEFAULT_MODEL_ID, delete_model, model_files,
 )
@@ -194,13 +195,11 @@ def main() -> int:
              for rel in model_files(target)]
     subdirs = {os.path.dirname(p) for p in paths}
 
-    QMessageBox.question = staticmethod(
-        lambda *a, **k: QMessageBox.StandardButton.No)
+    page_mod.message_dialog.confirm = lambda *a, **k: False
     page._on_delete(target)
     assert os.path.exists(paths[0]), "取消删除不应移除文件"
 
-    QMessageBox.question = staticmethod(
-        lambda *a, **k: QMessageBox.StandardButton.Yes)
+    page_mod.message_dialog.confirm = lambda *a, **k: True
     page._on_delete(target)
     assert not any(os.path.exists(p) for p in paths), "删除后文件应移除"
     assert not any(os.path.isdir(d) for d in subdirs), "空目录应清理"
@@ -215,8 +214,7 @@ def main() -> int:
     cfg.ocr_model = target
     page._refresh_cards()
     assert cfg.ocr_model == target
-    QMessageBox.question = staticmethod(
-        lambda *a, **k: QMessageBox.StandardButton.Yes)
+    page_mod.message_dialog.confirm = lambda *a, **k: True
     page._on_delete(target)
     assert cfg.ocr_model == "duguang_ocr_small", \
         f"删除使用中模型应回退到已下载模型，得到 {cfg.ocr_model}"
@@ -232,8 +230,7 @@ def main() -> int:
     cls_path = os.path.join(os.environ["OXOCR_MODEL_DIR"],
                             shared_cls.replace("/", os.sep))
     assert os.path.exists(cls_path)
-    QMessageBox.question = staticmethod(
-        lambda *a, **k: QMessageBox.StandardButton.Yes)
+    page_mod.message_dialog.confirm = lambda *a, **k: True
     page._on_delete("ppocrv6_small")
     assert os.path.exists(cls_path), "共享 cls 文件删除后应保留"
     assert not page._cards["ppocrv6_small"].installed, "被删模型应为未下载"
@@ -255,6 +252,42 @@ def main() -> int:
         m["installed"] for m in _visible_infos(page)), "已下载筛选失效"
     page.check_installed_only.setChecked(False)
     print("[10] 已下载筛选生效")
+
+    # ── 11. 下载失败：剥离 oxocr 重复标题/建议，重排为「失败日志」 ──
+    sample_error = (
+        "模型 'openthai2.0_ocr' 下载失败（源: modelscope, huggingface）：\n"
+        "  [modelscope] [E1020] Connection failed: timeout\n"
+        "  [huggingface] cannot find the requested files\n"
+        "请检查网络后重试，或手动下载文件放置到 E:\\models"
+    )
+    log = page_mod._download_error_log(sample_error)
+    assert log == (
+        "  [modelscope] [E1020] Connection failed: timeout\n"
+        "  [huggingface] cannot find the requested files"), log
+    assert page_mod._download_error_log("plain error") == "plain error", \
+        "非 oxocr 格式应原样保留"
+
+    shown = {}
+    orig_show_error = page_mod.message_dialog.show_error
+    page_mod.message_dialog.show_error = (
+        lambda parent, title, text: shown.update(title=title, text=text))
+    try:
+        page._on_download_failed("openthai2.0_ocr", sample_error)
+    finally:
+        page_mod.message_dialog.show_error = orig_show_error
+    text = shown["text"]
+    lines = text.splitlines()
+    assert shown["title"] == "下载失败"
+    assert lines[0] == "模型 openthai2.0_ocr 下载失败："
+    assert lines[1].startswith("请检查网络后重试，或手动下载文件放置到 ")
+    assert os.path.normcase(lines[1].split("放置到 ", 1)[1]) == os.path.normcase(
+        str(page_mod.resolve_model_dir())), "建议行应使用当前模型目录"
+    assert lines[2] == ""
+    assert lines[3] == "失败日志:"
+    assert "（源:" not in text, "不应保留 oxocr 重复标题"
+    assert text.count("请检查网络后重试") == 1, "建议行不应重复"
+    assert "[modelscope]" in text and "[huggingface]" in text
+    print("[11] 下载失败日志整理与弹窗文案正确")
 
     print("\n全部通过")
     return 0

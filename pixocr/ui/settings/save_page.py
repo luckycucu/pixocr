@@ -55,7 +55,7 @@ class SaveRulesDialog(QDialog):
         self.setObjectName("saveRulesDialog")
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setModal(True)
+        self.setWindowModality(Qt.WindowModal)
         self.setFixedWidth(460)
         self.setStyleSheet(style.get_component("save_rules_dialog"))
         self._build()

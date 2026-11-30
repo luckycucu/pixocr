@@ -25,7 +25,7 @@ AppConfig._dir = tempfile.mkdtemp(prefix="pixocr_test_")
 AppConfig._path = os.path.join(AppConfig._dir, "config.json")
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 
 import pixocr.ui.settings.ocr_model_page as page_mod
 from pixocr.core.ocr import model_registry as mr
@@ -62,7 +62,8 @@ def main() -> int:
 
     saved_env = os.environ.get("OXOCR_MODEL_DIR")
     orig_dialog = page_mod.QFileDialog.getExistingDirectory
-    orig_question = QMessageBox.question
+    orig_confirm = page_mod.message_dialog.confirm
+    orig_show_error = page_mod.message_dialog.show_error
     try:
         # ── 1. 构建页面：文本框 + 浏览按钮，回显当前目录 ──
         cur_dir = tempfile.mkdtemp(prefix="pixocr_md_cur_")
@@ -89,8 +90,7 @@ def main() -> int:
         # 新目录预置同名文件：验证复制「跳过已有」语义
         _make_model_dir(new_dir, {"rapid-ocr/det/det.onnx": b"newdir-kept"})
 
-        QMessageBox.question = staticmethod(
-            lambda *a, **k: QMessageBox.Yes)
+        page_mod.message_dialog.confirm = lambda *a, **k: True
         page.edit_model_dir.setText(new_dir)
         page._change_model_dir()   # 模拟编辑后回车/失焦提交
         assert _wait_until(lambda: page._copy_worker is None), \
@@ -129,8 +129,7 @@ def main() -> int:
         # ── 4. 取消弹窗：不修改、不复制，文本框回显 ──
         env_before = os.environ["OXOCR_MODEL_DIR"]
         cfg_before = page.config.get("ocr/model_dir")
-        QMessageBox.question = staticmethod(
-            lambda *a, **k: QMessageBox.No)
+        page_mod.message_dialog.confirm = lambda *a, **k: False
         page.edit_model_dir.setText(old_dir)
         page._change_model_dir()
         assert os.environ["OXOCR_MODEL_DIR"] == env_before, "取消后目录不应变"
@@ -141,10 +140,10 @@ def main() -> int:
         # ── 5. 同目录提交：不弹确认、不复制 ──
         asked = {"n": 0}
 
-        def _count_question(*a, **k):
+        def _count_confirm(*a, **k):
             asked["n"] += 1
-            return QMessageBox.No
-        QMessageBox.question = staticmethod(_count_question)
+            return False
+        page_mod.message_dialog.confirm = _count_confirm
         page.edit_model_dir.setText(os.environ["OXOCR_MODEL_DIR"])
         page._change_model_dir()
         assert asked["n"] == 0, "同目录不应弹出确认"
@@ -155,10 +154,9 @@ def main() -> int:
 
         def _boom(*a, **k):
             raise OSError("disk full")
-        QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)
+        page_mod.message_dialog.confirm = lambda *a, **k: True
         warned = {"n": 0}
-        orig_warning = QMessageBox.warning
-        QMessageBox.warning = staticmethod(
+        page_mod.message_dialog.show_error = (
             lambda *a, **k: warned.__setitem__("n", warned["n"] + 1))
         page_mod.copy_model_files = _boom
         try:
@@ -167,8 +165,8 @@ def main() -> int:
             assert _wait_until(lambda: page._copy_worker is None), \
                 "失败后线程状态未清理"
         finally:
-            QMessageBox.question = orig_question
-            QMessageBox.warning = orig_warning
+            page_mod.message_dialog.confirm = orig_confirm
+            page_mod.message_dialog.show_error = orig_show_error
             page_mod.copy_model_files = orig_copy
         assert warned["n"] == 1, "复制失败应弹警告"
         assert os.environ["OXOCR_MODEL_DIR"] == env_before, "复制失败不应切换目录"
@@ -186,7 +184,8 @@ def main() -> int:
             "重置后文本框应回显默认目录"
     finally:
         page_mod.QFileDialog.getExistingDirectory = orig_dialog
-        QMessageBox.question = orig_question
+        page_mod.message_dialog.confirm = orig_confirm
+        page_mod.message_dialog.show_error = orig_show_error
         if saved_env is not None:
             os.environ["OXOCR_MODEL_DIR"] = saved_env
         elif "OXOCR_MODEL_DIR" in os.environ:

@@ -28,7 +28,7 @@ from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP, QThread, Signal
 from PySide6.QtGui import QFontMetrics, QIcon
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
-    QHBoxLayout, QLabel, QLineEdit, QMessageBox, QProgressDialog,
+    QHBoxLayout, QLabel, QLineEdit, QProgressDialog,
     QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -49,6 +49,7 @@ from pixocr.core.ocr.model_registry import (
 from pixocr.ui.settings.page_base import BaseSettingsPage, NoWheelComboBox
 from pixocr.ui.styles import style
 from pixocr.ui.styles.style import get_nav_icons
+from pixocr.ui.widgets import message_dialog
 
 # 家族过滤项：(配置值, 显示名)
 _FAMILIES = (
@@ -90,6 +91,38 @@ def _pretty_lang(name: str) -> str:
 def _norm_path(p) -> str:
     """路径比较键：Windows 不区分大小写/分隔符（同目录判定用）。"""
     return os.path.normcase(os.path.normpath(str(p)))
+
+
+# oxocr 下载异常自带的中文包装：重复标题 + 末尾网络建议。
+# UI 侧统一重新排版并本地化，日志只保留模型源的真实错误行。
+_OXOCR_DOWNLOAD_HEADER = "模型 "
+_OXOCR_DOWNLOAD_ADVICE = "请检查网络后重试，或手动下载文件放置到 "
+
+
+def _download_error_log(error: str) -> str:
+    """剥离 oxocr 下载异常里的重复标题与中文建议行。
+
+    oxocr 的异常形如：
+        模型 'xxx' 下载失败（源: modelscope, huggingface）：
+          [modelscope] ...
+          [huggingface] ...
+        请检查网络后重试，或手动下载文件放置到 <dir>
+
+    弹窗标题已展示模型名，建议行也由 UI 本地化，故这里只保留
+    “失败日志”本体；格式不匹配时原样返回，避免丢失信息。
+    """
+    text = (error or "").strip()
+    lines = text.splitlines()
+    while (lines and lines[0].startswith(_OXOCR_DOWNLOAD_HEADER)
+           and "下载失败（源:" in lines[0]):
+        lines.pop(0)
+    if lines and lines[-1].startswith(_OXOCR_DOWNLOAD_ADVICE):
+        lines.pop()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines).rstrip() or text
 
 
 def _lang_order(disp: str) -> tuple:
@@ -896,12 +929,12 @@ class OcrModelPage(BaseSettingsPage):
                 _norm_path(new) == _norm_path(cur):
             self._update_dir_edit()
             return
-        answer = QMessageBox.question(
+        answer = message_dialog.confirm(
             self, self.tr("修改模型目录"),
             self.tr("是否将当前模型文件复制到新路径？")
             + "\n" + self.tr("当前目录：{0}\n新目录：{1}").format(cur, new),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer != QMessageBox.Yes:
+        )
+        if not answer:
             self._update_dir_edit()
             return
 
@@ -945,7 +978,7 @@ class OcrModelPage(BaseSettingsPage):
     def _on_copy_failed(self, error: str):
         self._finish_copy()
         self._update_dir_edit()  # 回显当前目录（未切换）
-        QMessageBox.warning(
+        message_dialog.show_error(
             self, self.tr("复制失败"),
             self.tr("模型文件复制失败：\n{0}").format(error))
 
@@ -1028,11 +1061,18 @@ class OcrModelPage(BaseSettingsPage):
         if worker is not None:
             worker.deleteLater()
         self._refresh_cards()
-        QMessageBox.warning(
-            self,
-            self.tr("下载失败"),
-            self.tr("模型 {0} 下载失败：\n{1}").format(name, error),
+        log = _download_error_log(error)
+        text = (
+            self.tr("模型 {0} 下载失败：").format(name)
+            + "\n"
+            + self.tr("请检查网络后重试，或手动下载文件放置到 {0}").format(
+                str(resolve_model_dir()))
+            + "\n\n"
+            + self.tr("失败日志:")
+            + "\n"
+            + log
         )
+        message_dialog.show_error(self, self.tr("下载失败"), text)
 
     def _on_delete(self, name: str):
         """删除已下载模型：确认后移除本地文件；使用中的模型回退默认。"""
@@ -1045,15 +1085,14 @@ class OcrModelPage(BaseSettingsPage):
         msg = self.tr("确定删除模型 {0} 吗？删除后需重新下载才能使用。").format(name)
         if was_current:
             msg += "\n" + self.tr("该模型正在使用中，删除后将回退到其他已下载模型。")
-        answer = QMessageBox.question(
-            self, self.tr("删除模型"), msg,
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer != QMessageBox.Yes:
+        answer = message_dialog.confirm(
+            self, self.tr("删除模型"), msg, danger=True)
+        if not answer:
             return
         try:
             delete_model(name)
         except Exception as e:  # noqa: BLE001 磁盘异常透传展示
-            QMessageBox.warning(
+            message_dialog.show_error(
                 self, self.tr("删除失败"),
                 self.tr("模型 {0} 删除失败：\n{1}").format(name, e))
             return

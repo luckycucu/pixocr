@@ -13,7 +13,8 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QMessageBox
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QCheckBox, QDialog
 
 # 页面构建/重置会写配置，重定向到临时目录避免污染真实 ~/.pixocr/config.json
 from pixocr.utils.config import AppConfig
@@ -26,6 +27,7 @@ from pixocr.core.translate import (
     target_lang_options, translate_text,
 )
 from pixocr.ui.settings.translate_page import TranslatePage, TranslateProviderDialog
+import pixocr.ui.settings.translate_page as translate_page_mod
 from pixocr.ui.ocr.translation_panel import TranslationPanel
 
 TEST_PROVIDER = {
@@ -236,6 +238,7 @@ def test_settings_page(app):
 
     # 编辑弹窗：预填 + 校验 + get_provider
     dlg = TranslateProviderDialog(page, provider=cfg.translate_providers[1])
+    check(dlg.windowModality() == Qt.WindowModal, "编辑弹窗为窗口级模态")
     check(dlg.windowTitle() == dlg.tr("编辑翻译服务"), "编辑模式标题")
     check(dlg.edit_url.text() == "http://b/v1" and dlg.edit_model.text() == "m2",
           "编辑模式字段预填")
@@ -385,10 +388,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     app = QApplication.instance() or QApplication(sys.argv)
     # 弹窗校验/确认在无人值守下会阻塞：固定返回「确定/是」
-    QMessageBox.warning = staticmethod(
-        lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
-    QMessageBox.question = staticmethod(
-        lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+    translate_page_mod.message_dialog.confirm = lambda *args, **kwargs: True
     test_core_unit()
     test_config()
     test_settings_page(app)

@@ -17,12 +17,13 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QStackedLayout, QLabel, QPushButton,
-    QFileDialog, QMessageBox,
+    QFileDialog,
 )
 
 from pixocr.core import latex
 from pixocr.ui.ocr.base import _title_bar_frame, _save_format_menu
 from pixocr.ui.ocr.screenshot_panel import ImageViewer
+from pixocr.ui.widgets import message_dialog
 
 
 class LatexPanel(QWidget):
@@ -104,8 +105,8 @@ class LatexPanel(QWidget):
         try:
             Path(path).write_text(self._svg, encoding="utf-8")
         except OSError as e:
-            QMessageBox.warning(self, "PixOCR",
-                                self.tr("保存失败：{0}").format(e))
+            message_dialog.show_error(
+                self, "PixOCR", self.tr("保存失败：{0}").format(e))
 
     def _save_png(self):
         """保存 PNG（pillow_lunasvg 高倍率栅格化，参考 examples/latex2img/t2.py）。"""
@@ -118,5 +119,5 @@ class LatexPanel(QWidget):
         try:
             Path(path).write_bytes(latex.svg_to_png_bytes(self._svg))
         except OSError as e:
-            QMessageBox.warning(self, "PixOCR",
-                                self.tr("保存失败：{0}").format(e))
+            message_dialog.show_error(
+                self, "PixOCR", self.tr("保存失败：{0}").format(e))

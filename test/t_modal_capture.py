@@ -19,7 +19,8 @@
 2. 窗口级模态弹窗：动作立即执行，弹窗保持打开；
 3. 无弹窗：动作同步执行，不增加延迟；
 4. 多层应用级模态：全部关闭后动作执行一次；
-5. 拒绝关闭的弹窗：重试有上限，不进入截图、不出现死循环。
+5. 拒绝关闭的弹窗：重试有上限，不进入截图、不出现死循环；
+6. 通用 MessageDialog（exec + 窗口级模态）：F4 动作执行时弹窗仍可见。
 
 运行：python test/t_modal_capture.py
 """
@@ -34,6 +35,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QDialog
 
 import pixocr.main as app_main
+from pixocr.ui.widgets import message_dialog
 
 
 def spin(app, pred, timeout=2.0):
@@ -107,6 +109,35 @@ def case_window_modal(app, problems):
     app.processEvents()
 
 
+def case_custom_window_modal(app, problems):
+    """6：MessageDialog（exec + 窗口级模态）→ 弹窗保留，动作立即执行。"""
+    ctrl, calls = stub_controller()
+    dlg = message_dialog.MessageDialog(
+        None, "确认", "测试窗口级模态", mode="confirm")
+    if dlg.windowModality() != Qt.WindowModal:
+        problems.append("通用弹窗：应为窗口级模态")
+    seen = {}
+
+    def record():
+        seen["visible"] = dlg.isVisible()
+        seen["modal"] = QApplication.activeModalWidget()
+        calls.append(("ocr", QApplication.activeModalWidget()))
+
+    ctrl._start_ocr_capture = record
+    QTimer.singleShot(30, ctrl.start_ocr_recognition)
+    QTimer.singleShot(300, dlg.reject)      # 兜底：测试不悬挂
+    dlg.exec()
+
+    if not calls:
+        problems.append("通用弹窗：F4 动作未执行")
+    if not seen.get("visible"):
+        problems.append("通用弹窗：动作执行时弹窗不应被关闭")
+    if seen.get("modal") is not dlg:
+        problems.append("通用弹窗：动作执行时活动模态应仍是该弹窗")
+    if len(calls) != 1:
+        problems.append(f"通用弹窗：动作执行次数应为 1，实际 {len(calls)}")
+
+
 def case_no_modal(app, problems):
     """3：无弹窗时动作同步执行（不额外延迟）。"""
     ctrl, calls = stub_controller()
@@ -173,6 +204,7 @@ def main() -> int:
     case_no_modal(app, problems)
     case_app_modal_exec(app, problems)
     case_window_modal(app, problems)
+    case_custom_window_modal(app, problems)
     case_nested_modals(app, problems)
     case_stubborn_modal(app, problems)
 

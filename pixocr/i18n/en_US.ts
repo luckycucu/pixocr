@@ -284,17 +284,17 @@
         <translation>Are you sure you want to delete all clipboard history? This action cannot be undone.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/clipboard_page.py" line="118" />
+        <location filename="../ui/settings/clipboard_page.py" line="116" />
         <source>清除完成</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location filename="../ui/settings/clipboard_page.py" line="118" />
+        <location filename="../ui/settings/clipboard_page.py" line="116" />
         <source>剪贴板记录已清除。</source>
         <translation>Clipboard history has been cleared.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/clipboard_page.py" line="122" />
+        <location filename="../ui/settings/clipboard_page.py" line="121" />
         <source>清除失败</source>
         <translation>Failed</translation>
     </message>
@@ -818,40 +818,40 @@ Clear: uses keyboard listening, which other apps may interfere with and cause th
 <context>
     <name>LatexPanel</name>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="49" />
+        <location filename="../ui/ocr/latex_panel.py" line="50" />
         <source>暂无可预览的公式</source>
         <translation>No formula to preview</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="65" />
+        <location filename="../ui/ocr/latex_panel.py" line="66" />
         <source>公式预览</source>
         <translation>Formula Preview</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="63" />
+        <location filename="../ui/ocr/latex_panel.py" line="64" />
         <source>保存公式</source>
         <translation>Save Formula</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="74" />
+        <location filename="../ui/ocr/latex_panel.py" line="75" />
         <source>公式解析失败，请检查 LaTeX 语法</source>
         <translation>Failed to parse formula; check the LaTeX syntax</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="92" />
-        <location filename="../ui/ocr/latex_panel.py" line="101" />
+        <location filename="../ui/ocr/latex_panel.py" line="93" />
+        <location filename="../ui/ocr/latex_panel.py" line="102" />
         <source>保存为 SVG</source>
         <translation>Save as SVG</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="93" />
-        <location filename="../ui/ocr/latex_panel.py" line="115" />
+        <location filename="../ui/ocr/latex_panel.py" line="94" />
+        <location filename="../ui/ocr/latex_panel.py" line="116" />
         <source>保存为 PNG</source>
         <translation>Save as PNG</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/latex_panel.py" line="108" />
-        <location filename="../ui/ocr/latex_panel.py" line="122" />
+        <location filename="../ui/ocr/latex_panel.py" line="109" />
+        <location filename="../ui/ocr/latex_panel.py" line="123" />
         <source>保存失败：{0}</source>
         <translation>Save failed: {0}</translation>
     </message>
@@ -976,63 +976,87 @@ Clear: uses keyboard listening, which other apps may interfere with and cause th
     </message>
 </context>
 <context>
+    <name>MessageDialog</name>
+    <message>
+        <location filename="../ui/widgets/message_dialog.py" line="114" />
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/message_dialog.py" line="121" />
+        <location filename="../ui/widgets/message_dialog.py" line="184" />
+        <source>复制</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/message_dialog.py" line="127" />
+        <source>确定</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/message_dialog.py" line="175" />
+        <source>已复制</source>
+        <translation>Copied</translation>
+    </message>
+</context>
+<context>
     <name>ModelCard</name>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="301" />
-        <location filename="../ui/settings/ocr_model_page.py" line="365" />
+        <location filename="../ui/settings/ocr_model_page.py" line="334" />
+        <location filename="../ui/settings/ocr_model_page.py" line="398" />
         <source>下载</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="288" />
+        <location filename="../ui/settings/ocr_model_page.py" line="321" />
         <source>开源日期：</source>
         <translation>Released: </translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="292" />
+        <location filename="../ui/settings/ocr_model_page.py" line="325" />
         <source>模型信息</source>
         <translation>Model Info</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="295" />
+        <location filename="../ui/settings/ocr_model_page.py" line="328" />
         <source>查看模型详细信息</source>
         <translation>View detailed model information</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="319" />
+        <location filename="../ui/settings/ocr_model_page.py" line="352" />
         <source>支持语言：</source>
         <translation>Languages: </translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="346" />
-        <location filename="../ui/settings/ocr_model_page.py" line="347" />
-        <location filename="../ui/settings/ocr_model_page.py" line="392" />
+        <location filename="../ui/settings/ocr_model_page.py" line="379" />
+        <location filename="../ui/settings/ocr_model_page.py" line="380" />
+        <location filename="../ui/settings/ocr_model_page.py" line="425" />
         <source>下载中…</source>
         <translation>Downloading…</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="353" />
-        <location filename="../ui/settings/ocr_model_page.py" line="362" />
+        <location filename="../ui/settings/ocr_model_page.py" line="386" />
+        <location filename="../ui/settings/ocr_model_page.py" line="395" />
         <source>使用中</source>
         <translation>In Use</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="355" />
+        <location filename="../ui/settings/ocr_model_page.py" line="388" />
         <source>已下载</source>
         <translation>Downloaded</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="364" />
+        <location filename="../ui/settings/ocr_model_page.py" line="397" />
         <source>未下载</source>
         <translation>Not Downloaded</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="356" />
+        <location filename="../ui/settings/ocr_model_page.py" line="389" />
         <source>删除</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="389" />
+        <location filename="../ui/settings/ocr_model_page.py" line="422" />
         <source>下载中 {0}/{1}</source>
         <translation>Downloading {0}/{1}</translation>
     </message>
@@ -1040,162 +1064,162 @@ Clear: uses keyboard listening, which other apps may interfere with and cause th
 <context>
     <name>ModelInfoDialog</name>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="439" />
+        <location filename="../ui/settings/ocr_model_page.py" line="475" />
         <source>模型信息</source>
         <translation>Model Info</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="474" />
+        <location filename="../ui/settings/ocr_model_page.py" line="510" />
         <source>关闭</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="497" />
+        <location filename="../ui/settings/ocr_model_page.py" line="533" />
         <source>使用中</source>
         <translation>In Use</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="499" />
+        <location filename="../ui/settings/ocr_model_page.py" line="535" />
         <source>已下载</source>
         <translation>Downloaded</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="501" />
+        <location filename="../ui/settings/ocr_model_page.py" line="537" />
         <source>未下载</source>
         <translation>Not Downloaded</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="517" />
+        <location filename="../ui/settings/ocr_model_page.py" line="553" />
         <source>基本信息</source>
         <translation>Basic Information</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="524" />
+        <location filename="../ui/settings/ocr_model_page.py" line="560" />
         <source>家族</source>
         <translation>Family</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="527" />
+        <location filename="../ui/settings/ocr_model_page.py" line="563" />
         <source>类型</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="528" />
+        <location filename="../ui/settings/ocr_model_page.py" line="564" />
         <source>模型大小</source>
         <translation>Size</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="531" />
+        <location filename="../ui/settings/ocr_model_page.py" line="567" />
         <source>模型文件</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="532" />
+        <location filename="../ui/settings/ocr_model_page.py" line="568" />
         <source>{0} 个文件</source>
         <translation>{0} file(s)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="535" />
+        <location filename="../ui/settings/ocr_model_page.py" line="571" />
         <source>原始作者</source>
         <translation>Original Author</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="537" />
+        <location filename="../ui/settings/ocr_model_page.py" line="573" />
         <source>原始作者国家</source>
         <translation>Original Author Country</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="539" />
+        <location filename="../ui/settings/ocr_model_page.py" line="575" />
         <source>原始开源日期</source>
         <translation>Original Release Date</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="541" />
+        <location filename="../ui/settings/ocr_model_page.py" line="577" />
         <source>当前作者</source>
         <translation>Current Author</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="543" />
+        <location filename="../ui/settings/ocr_model_page.py" line="579" />
         <source>当前作者国家</source>
         <translation>Current Author Country</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="545" />
+        <location filename="../ui/settings/ocr_model_page.py" line="581" />
         <source>当前开源日期</source>
         <translation>Current Release Date</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="550" />
+        <location filename="../ui/settings/ocr_model_page.py" line="586" />
         <source>支持语言</source>
         <translation>Supported Languages</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="561" />
+        <location filename="../ui/settings/ocr_model_page.py" line="597" />
         <source>许可与能力</source>
         <translation>License &amp; Capabilities</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="565" />
+        <location filename="../ui/settings/ocr_model_page.py" line="601" />
         <source>许可证</source>
         <translation>License</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="569" />
+        <location filename="../ui/settings/ocr_model_page.py" line="605" />
         <source>商用许可</source>
         <translation>Commercial Use</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="572" />
+        <location filename="../ui/settings/ocr_model_page.py" line="608" />
         <source>能力</source>
         <translation>Capabilities</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="579" />
+        <location filename="../ui/settings/ocr_model_page.py" line="615" />
         <source>来源仓库</source>
         <translation>Source Repositories</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="586" />
+        <location filename="../ui/settings/ocr_model_page.py" line="622" />
         <source>公式识别</source>
         <translation>Formula Recognition</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="587" />
+        <location filename="../ui/settings/ocr_model_page.py" line="623" />
         <source>文本识别</source>
         <translation>Text Recognition</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="594" />
+        <location filename="../ui/settings/ocr_model_page.py" line="630" />
         <source>允许商用</source>
         <translation>Commercial use allowed</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="596" />
+        <location filename="../ui/settings/ocr_model_page.py" line="632" />
         <source>不允许商用</source>
         <translation>Commercial use not allowed</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="598" />
+        <location filename="../ui/settings/ocr_model_page.py" line="634" />
         <source>限制商用</source>
         <translation>Commercial use restricted</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="599" />
+        <location filename="../ui/settings/ocr_model_page.py" line="635" />
         <source>未知</source>
         <translation>Unknown</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="607" />
+        <location filename="../ui/settings/ocr_model_page.py" line="643" />
         <source>文字检测</source>
         <translation>Text Detection</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="608" />
+        <location filename="../ui/settings/ocr_model_page.py" line="644" />
         <source>文字识别</source>
         <translation>Text Recognition</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="609" />
+        <location filename="../ui/settings/ocr_model_page.py" line="645" />
         <source>角度分类</source>
         <translation>Angle Classification</translation>
     </message>
@@ -1258,177 +1282,185 @@ Clear: uses keyboard listening, which other apps may interfere with and cause th
 <context>
     <name>OcrModelPage</name>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="55" />
+        <location filename="../ui/settings/ocr_model_page.py" line="56" />
         <source>全部模型</source>
         <translation>All Models</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="56" />
+        <location filename="../ui/settings/ocr_model_page.py" line="57" />
         <source>PaddleOCR（中/英/多语言）</source>
         <translation>PaddleOCR (Chinese/English/Multilingual)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="57" />
+        <location filename="../ui/settings/ocr_model_page.py" line="58" />
         <source>DuGuang（中英文）</source>
         <translation>DuGuang (Chinese &amp; English)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="58" />
+        <location filename="../ui/settings/ocr_model_page.py" line="59" />
         <source>Indra（多语言）</source>
         <translation>Indra (Multilingual)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="59" />
+        <location filename="../ui/settings/ocr_model_page.py" line="60" />
         <source>Pix2Text（公式）</source>
         <translation>Pix2Text (Formulas)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="60" />
+        <location filename="../ui/settings/ocr_model_page.py" line="61" />
         <source>LaTeX 公式</source>
         <translation>LaTeX Formulas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="61" />
+        <location filename="../ui/settings/ocr_model_page.py" line="62" />
         <source>Anaksor（高棉语）</source>
         <translation>Anaksor (Khmer)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="62" />
+        <location filename="../ui/settings/ocr_model_page.py" line="63" />
         <source>OpenThai（泰语）</source>
         <translation>OpenThai (Thai)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="663" />
+        <location filename="../ui/settings/ocr_model_page.py" line="699" />
         <source>OCR模型</source>
         <translation>OCR Models</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="687" />
+        <location filename="../ui/settings/ocr_model_page.py" line="725" />
         <source>模型目录:</source>
         <translation>Model folder:</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="694" />
+        <location filename="../ui/settings/ocr_model_page.py" line="732" />
         <source>按模型家族过滤卡片列表</source>
         <translation>Filter the model cards by family</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="700" />
+        <location filename="../ui/settings/ocr_model_page.py" line="738" />
         <source>按支持语言过滤卡片列表</source>
         <translation>Filter the model cards by supported language</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="875" />
+        <location filename="../ui/settings/ocr_model_page.py" line="913" />
         <source>选择模型目录</source>
         <translation>Select Model Folder</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="895" />
+        <location filename="../ui/settings/ocr_model_page.py" line="933" />
         <source>修改模型目录</source>
         <translation>Change Model Folder</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="896" />
+        <location filename="../ui/settings/ocr_model_page.py" line="934" />
         <source>是否将当前模型文件复制到新路径？</source>
         <translation>Copy the current model files to the new folder?</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="897" />
+        <location filename="../ui/settings/ocr_model_page.py" line="935" />
         <source>当前目录：{0}
 新目录：{1}</source>
         <translation>Current folder: {0}
 New folder: {1}</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="912" />
+        <location filename="../ui/settings/ocr_model_page.py" line="950" />
         <source>正在复制模型文件…</source>
         <translation>Copying model files…</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="928" />
+        <location filename="../ui/settings/ocr_model_page.py" line="966" />
         <source>正在复制模型文件…（{0}/{1}）</source>
         <translation>Copying model files… ({0}/{1})</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="944" />
+        <location filename="../ui/settings/ocr_model_page.py" line="982" />
         <source>复制失败</source>
         <translation>Copy Failed</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="945" />
+        <location filename="../ui/settings/ocr_model_page.py" line="983" />
         <source>模型文件复制失败：
 {0}</source>
         <translation>Failed to copy model files:
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1017" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1066" />
+        <source>模型 {0} 下载失败：</source>
+        <translation>Failed to download model {0}:</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/ocr_model_page.py" line="1068" />
+        <source>请检查网络后重试，或手动下载文件放置到 {0}</source>
+        <translation>Check your network connection and try again, or download the files manually to {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/ocr_model_page.py" line="1071" />
+        <source>失败日志:</source>
+        <translation>Failure log:</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/ocr_model_page.py" line="1087" />
         <source>该模型正在使用中，删除后将回退到其他已下载模型。</source>
         <translation>This model is currently in use; after deletion the default falls back to another downloaded model.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="753" />
+        <location filename="../ui/settings/ocr_model_page.py" line="791" />
         <source>全部语言</source>
         <translation>All Languages</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="683" />
+        <location filename="../ui/settings/ocr_model_page.py" line="721" />
         <source>浏览...</source>
         <translation>Browse...</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="839" />
+        <location filename="../ui/settings/ocr_model_page.py" line="877" />
         <source>还没有已下载的模型，点击卡片上的「下载」获取</source>
         <translation>No models downloaded yet. Click "Download" on a card to get one</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1015" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1085" />
         <source>确定删除模型 {0} 吗？删除后需重新下载才能使用。</source>
         <translation>Delete model {0}? You will need to download it again to use it.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1019" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1089" />
         <source>删除模型</source>
         <translation>Delete Model</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1027" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1096" />
         <source>删除失败</source>
         <translation>Delete Failed</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1028" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1097" />
         <source>模型 {0} 删除失败：
 {1}</source>
         <translation>Failed to delete model {0}:
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="801" />
+        <location filename="../ui/settings/ocr_model_page.py" line="839" />
         <source>模型清单加载失败：{0}</source>
         <translation>Failed to load the model list: {0}</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="702" />
+        <location filename="../ui/settings/ocr_model_page.py" line="740" />
         <source>已下载</source>
         <translation>Downloaded</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="838" />
+        <location filename="../ui/settings/ocr_model_page.py" line="876" />
         <source>没有符合条件的模型</source>
         <translation>No models match the filter</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1003" />
+        <location filename="../ui/settings/ocr_model_page.py" line="1075" />
         <source>下载失败</source>
         <translation>Download Failed</translation>
-    </message>
-    <message>
-        <location filename="../ui/settings/ocr_model_page.py" line="1004" />
-        <source>模型 {0} 下载失败：
-{1}</source>
-        <translation>Failed to download model {0}:
-{1}</translation>
     </message>
 </context>
 <context>
@@ -1604,17 +1636,17 @@ New folder: {1}</translation>
         <translation>Are you sure you want to delete all OCR history? This action cannot be undone.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_page.py" line="269" />
+        <location filename="../ui/settings/ocr_page.py" line="267" />
         <source>清除完成</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_page.py" line="269" />
+        <location filename="../ui/settings/ocr_page.py" line="267" />
         <source>OCR历史记录已清除。</source>
         <translation>OCR history has been cleared.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/ocr_page.py" line="273" />
+        <location filename="../ui/settings/ocr_page.py" line="272" />
         <source>清除失败</source>
         <translation>Failed</translation>
     </message>
@@ -2064,29 +2096,29 @@ New folder: {1}</translation>
 <context>
     <name>ScreenshotPanel</name>
     <message>
-        <location filename="../ui/ocr/screenshot_panel.py" line="142" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="143" />
         <source>原始截图</source>
         <translation>Original Screenshot</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/screenshot_panel.py" line="152" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="153" />
         <source>保存原图</source>
         <translation>Save Screenshot</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/screenshot_panel.py" line="164" />
-        <location filename="../ui/ocr/screenshot_panel.py" line="170" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="165" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="171" />
         <source>保存为 PNG</source>
         <translation>Save as PNG</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/screenshot_panel.py" line="165" />
-        <location filename="../ui/ocr/screenshot_panel.py" line="175" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="166" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="176" />
         <source>保存为 JPG</source>
         <translation>Save as JPG</translation>
     </message>
     <message>
-        <location filename="../ui/ocr/screenshot_panel.py" line="194" />
+        <location filename="../ui/ocr/screenshot_panel.py" line="195" />
         <source>保存失败：{0}</source>
         <translation>Save failed: {0}</translation>
     </message>
@@ -2346,67 +2378,67 @@ New folder: {1}</translation>
 <context>
     <name>TranslatePage</name>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="306" />
+        <location filename="../ui/settings/translate_page.py" line="307" />
         <source>翻译</source>
         <translation>Translate</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="322" />
+        <location filename="../ui/settings/translate_page.py" line="323" />
         <source>打开即翻译</source>
         <translation>Auto-translate on open</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="325" />
+        <location filename="../ui/settings/translate_page.py" line="326" />
         <source>打开翻译面板时自动开始翻译；未勾选时需手动点击「翻译」</source>
         <translation>Translate automatically when the panel opens; otherwise click Translate manually</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="333" />
+        <location filename="../ui/settings/translate_page.py" line="334" />
         <source>目标语言:</source>
         <translation>Target Language:</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="335" />
+        <location filename="../ui/settings/translate_page.py" line="336" />
         <source>模型配置</source>
         <translation>Model Profiles</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="340" />
+        <location filename="../ui/settings/translate_page.py" line="341" />
         <source>翻译时将仅请求已启用的服务；点击「添加」新增服务配置。</source>
         <translation>Only enabled services are requested; click Add to add one.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="344" />
+        <location filename="../ui/settings/translate_page.py" line="345" />
         <source>添加</source>
         <translation>Add</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="394" />
+        <location filename="../ui/settings/translate_page.py" line="395" />
         <source>尚未添加翻译服务，点击「添加」新增</source>
         <translation>No translation service yet. Click Add to create one.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="426" />
+        <location filename="../ui/settings/translate_page.py" line="427" />
         <source>启用</source>
         <translation>Enabled</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="432" />
+        <location filename="../ui/settings/translate_page.py" line="433" />
         <source>编辑</source>
         <translation>Edit</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="436" />
+        <location filename="../ui/settings/translate_page.py" line="437" />
         <source>删除</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="482" />
+        <location filename="../ui/settings/translate_page.py" line="483" />
         <source>删除翻译服务</source>
         <translation>Delete Translation Service</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="483" />
+        <location filename="../ui/settings/translate_page.py" line="484" />
         <source>确定删除「{0}」吗？</source>
         <translation>Delete "{0}"?</translation>
     </message>
@@ -2414,112 +2446,112 @@ New folder: {1}</translation>
 <context>
     <name>TranslateProviderDialog</name>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="50" />
+        <location filename="../ui/settings/translate_page.py" line="51" />
         <source>编辑翻译服务</source>
         <translation>Edit Translation Service</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="51" />
+        <location filename="../ui/settings/translate_page.py" line="52" />
         <source>添加翻译服务</source>
         <translation>Add Translation Service</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="179" />
+        <location filename="../ui/settings/translate_page.py" line="180" />
         <source>提供商</source>
         <translation>Provider</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="191" />
+        <location filename="../ui/settings/translate_page.py" line="192" />
         <source>例如：http://127.0.0.1:8001/v1</source>
         <translation>e.g. http://127.0.0.1:8001/v1</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="197" />
+        <location filename="../ui/settings/translate_page.py" line="198" />
         <source>本地服务可留空或填任意值</source>
         <translation>Can be empty or arbitrary for local servers</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="206" />
+        <location filename="../ui/settings/translate_page.py" line="207" />
         <source>例如：qwen3.5-4b</source>
         <translation>e.g. qwen3.5-4b</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="221" />
+        <location filename="../ui/settings/translate_page.py" line="222" />
         <source>关闭思考</source>
         <translation>Disable Thinking</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="225" />
+        <location filename="../ui/settings/translate_page.py" line="226" />
         <source>不同模型关闭思考的参数不同：勾选后请求会同时附带thinking=disabled 与 enable_thinking=false 两种字段</source>
         <translation>Models disable thinking via different parameters: when checked, the request carries both thinking=disabled and enable_thinking=false</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="215" />
+        <location filename="../ui/settings/translate_page.py" line="216" />
         <source>单次翻译请求的最长等待时间</source>
         <translation>Maximum wait time for each translation request</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="29" />
+        <location filename="../ui/settings/translate_page.py" line="30" />
         <source>自定义OpenAI接口</source>
         <translation>Custom OpenAI API</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="180" />
+        <location filename="../ui/settings/translate_page.py" line="181" />
         <source>名称</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="187" />
+        <location filename="../ui/settings/translate_page.py" line="188" />
         <source>连接配置</source>
         <translation>Connection</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="193" />
+        <location filename="../ui/settings/translate_page.py" line="194" />
         <source>API 地址</source>
         <translation>API URL</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="198" />
+        <location filename="../ui/settings/translate_page.py" line="199" />
         <source>API Key</source>
         <translation>API Key</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="203" />
+        <location filename="../ui/settings/translate_page.py" line="204" />
         <source>请求参数</source>
         <translation>Request Parameters</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="208" />
+        <location filename="../ui/settings/translate_page.py" line="209" />
         <source>模型名称</source>
         <translation>Model Name</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="217" />
+        <location filename="../ui/settings/translate_page.py" line="218" />
         <source>秒</source>
         <translation>s</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="218" />
+        <location filename="../ui/settings/translate_page.py" line="219" />
         <source>超时时间</source>
         <translation>Timeout</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="121" />
+        <location filename="../ui/settings/translate_page.py" line="122" />
         <source>取消</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="125" />
+        <location filename="../ui/settings/translate_page.py" line="126" />
         <source>确定</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="282" />
+        <location filename="../ui/settings/translate_page.py" line="283" />
         <source>请输入有效的 API 地址，例如 http://127.0.0.1:8001/v1</source>
         <translation>Enter a valid API URL, e.g. http://127.0.0.1:8001/v1</translation>
     </message>
     <message>
-        <location filename="../ui/settings/translate_page.py" line="286" />
+        <location filename="../ui/settings/translate_page.py" line="287" />
         <source>模型名称不能为空</source>
         <translation>Model name cannot be empty</translation>
     </message>

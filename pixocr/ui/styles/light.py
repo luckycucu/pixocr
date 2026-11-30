@@ -886,6 +886,90 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 """,
 
+    # ── 通用弹窗：确认 / 通知 / 错误（浅色） ─────────────
+    "message_dialog": """
+QDialog#messageDialog { background: transparent; }
+QFrame#msgRoot {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+}
+QLabel#msgTitle {
+    color: #1D2129;
+    font-size: 14px;
+    font-weight: 600;
+}
+QLabel#msgTitle[state="error"] {
+    color: #F53F3F;
+}
+QToolButton#msgClose {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #86909C;
+    padding: 0px;
+    margin: 2px;
+}
+QToolButton#msgClose:hover {
+    background-color: #E81123;
+    color: #FFFFFF;
+}
+QLabel#msgText {
+    color: #1F2329;
+    font-size: 13px;
+}
+QPlainTextEdit#msgErrorText {
+    background-color: #F7F8FA;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    padding: 6px;
+    color: #1F2329;
+    font-size: 12px;
+    selection-background-color: #B8DFFF;
+    selection-color: #1D2129;
+}
+QPushButton#msgPrimary {
+    background-color: #00A8FF;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 20px;
+    font-size: 13px;
+}
+QPushButton#msgPrimary:hover { background-color: #26B4FF; }
+QPushButton#msgPrimary:pressed { background-color: #0096E6; }
+QPushButton#msgPrimary[kind="danger"] {
+    background-color: #F53F3F;
+}
+QPushButton#msgPrimary[kind="danger"]:hover { background-color: #F76560; }
+QPushButton#msgPrimary[kind="danger"]:pressed { background-color: #CB2634; }
+QPushButton#msgSecondary, QPushButton#msgCopy {
+    background-color: #FFFFFF;
+    color: #1D2129;
+    border: 1px solid #D9D9D9;
+    border-radius: 6px;
+    padding: 6px 18px;
+    font-size: 13px;
+}
+QPushButton#msgSecondary:hover, QPushButton#msgCopy:hover {
+    background-color: #F2F3F5;
+    border-color: #C9CDD4;
+}
+QPushButton#msgSecondary:pressed, QPushButton#msgCopy:pressed {
+    background-color: #E5E6EB;
+}
+QPushButton#msgCopy:disabled {
+    color: #86909C;
+    background-color: #F7F8FA;
+    border-color: #E5E7EB;
+}
+QScrollBar:vertical { background: transparent; width: 8px; margin: 2px 0; }
+QScrollBar::handle:vertical { background: #D9D9D9; border-radius: 4px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: #BFBFBF; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+""",
+
     # ── 翻译页：添加/编辑服务弹窗（浅色） ───────────────
     # 布局与「模型信息」弹窗一致：标题栏 + 头部卡片 + 分组信息卡；
     # 输入控件沿用 settings_dialog 级联样式，此处仅补充弹窗专属规则

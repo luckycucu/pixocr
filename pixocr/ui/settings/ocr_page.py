@@ -9,12 +9,12 @@ import os
 from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton,
+    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton,
 )
 
 from pixocr.utils.ocr_history import OcrHistoryStore
 from pixocr.ui.styles import style
+from pixocr.ui.widgets import message_dialog
 from pixocr.ui.widgets.color_setting_widget import ColorSettingWidget
 from pixocr.ui.settings.page_base import (
     BaseSettingsPage, NoWheelComboBox, NoWheelDoubleSpinBox,
@@ -251,24 +251,24 @@ class OcrPage(BaseSettingsPage):
             self.changed.emit()
 
     def _on_clear_history(self):
-        reply = QMessageBox.question(
+        if not message_dialog.confirm(
             self,
             self.tr("清除历史记录"),
             self.tr("确定要删除所有OCR识别历史记录吗？此操作不可撤销。"),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        if reply != QMessageBox.Yes:
+            danger=True,
+        ):
             return
         store = OcrHistoryStore(
             self.config.ocr_history_dir,
             self.config.ocr_history_max_entries,
         )
         if store.clear():
-            QMessageBox.information(
+            message_dialog.show_info(
                 self, self.tr("清除完成"), self.tr("OCR历史记录已清除。")
             )
         else:
-            QMessageBox.warning(
-                self, self.tr("清除失败"), self.tr("无法删除历史记录文件，请检查目录权限。")
+            message_dialog.show_error(
+                self,
+                self.tr("清除失败"),
+                self.tr("无法删除历史记录文件，请检查目录权限。"),
             )

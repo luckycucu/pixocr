@@ -5,12 +5,12 @@ import os
 
 from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton,
+    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton,
 )
 
 from pixocr.utils.clipboard_history import ClipboardHistoryStore
 from pixocr.ui.styles import style
+from pixocr.ui.widgets import message_dialog
 from pixocr.ui.settings.page_base import BaseSettingsPage, NoWheelSpinBox, make_unit_box
 
 
@@ -104,20 +104,20 @@ class ClipboardPage(BaseSettingsPage):
             self._on_history_dir_edited()
 
     def _on_clear(self):
-        reply = QMessageBox.question(
+        if not message_dialog.confirm(
             self,
             self.tr("清除剪贴板记录"),
             self.tr("确定要删除所有剪贴板记录吗？此操作不可撤销。"),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        if reply != QMessageBox.Yes:
+            danger=True,
+        ):
             return
         if ClipboardHistoryStore(self.config.clipboard_history_dir).clear():
-            QMessageBox.information(
+            message_dialog.show_info(
                 self, self.tr("清除完成"), self.tr("剪贴板记录已清除。")
             )
         else:
-            QMessageBox.warning(
-                self, self.tr("清除失败"), self.tr("无法删除历史记录文件，请检查目录权限。")
+            message_dialog.show_error(
+                self,
+                self.tr("清除失败"),
+                self.tr("无法删除历史记录文件，请检查目录权限。"),
             )

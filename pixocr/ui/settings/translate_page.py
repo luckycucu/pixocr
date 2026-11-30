@@ -11,7 +11,7 @@ from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP, QTimer
 from PySide6.QtGui import QFontMetrics, QIcon
 from PySide6.QtWidgets import (
     QApplication, QDialog, QHBoxLayout, QCheckBox, QFrame, QLabel,
-    QLineEdit, QMessageBox, QPushButton, QScrollArea, QToolButton,
+    QLineEdit, QPushButton, QScrollArea, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -21,6 +21,7 @@ from pixocr.ui.settings.page_base import (
 )
 from pixocr.ui.styles import style
 from pixocr.ui.styles.style import get_nav_icons
+from pixocr.ui.widgets import message_dialog
 
 # 提供商选项：(显示文本, 配置值)。预留百度 / 有道等扩展，当前仅
 # 自定义 OpenAI 兼容接口；配置值保持 "openai" 不变（兼容旧配置）。
@@ -55,7 +56,7 @@ class TranslateProviderDialog(QDialog):
         self._height_synced = False  # 首帧后按内容高度校正弹窗高度
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setModal(True)
+        self.setWindowModality(Qt.WindowModal)
         self.setFixedWidth(460)
         screen = self.screen() or QApplication.primaryScreen()
         if screen is not None:
@@ -477,14 +478,12 @@ class TranslatePage(BaseSettingsPage):
         providers = self.config.translate_providers
         if not 0 <= index < len(providers):
             return
-        reply = QMessageBox.question(
+        if not message_dialog.confirm(
             self,
             self.tr("删除翻译服务"),
             self.tr("确定删除「{0}」吗？").format(providers[index]["name"]),
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        if reply != QMessageBox.Yes:
+            danger=True,
+        ):
             return
         del providers[index]
         self.config.translate_providers = providers

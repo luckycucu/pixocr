@@ -526,6 +526,12 @@ TRANSLATIONS = {
     ("MagnifierSettingsBar", "放大镜范围：全屏"): "Magnifier range: full screen",
     ("MagnifierSettingsBar", "放大镜范围：仅贴图"): "Magnifier range: pin content only",
 
+    # ── MessageDialog ──
+    ("MessageDialog", "确定"): "OK",
+    ("MessageDialog", "取消"): "Cancel",
+    ("MessageDialog", "复制"): "Copy",
+    ("MessageDialog", "已复制"): "Copied",
+
     # ── ModelCard ──
     ("ModelCard", "下载"): "Download",
     ("ModelCard", "下载中…"): "Downloading…",
@@ -606,7 +612,9 @@ TRANSLATIONS = {
     ("OcrModelPage", "没有符合条件的模型"): "No models match the filter",
     ("OcrModelPage", "还没有已下载的模型，点击卡片上的「下载」获取"): "No models downloaded yet. Click \"Download\" on a card to get one",
     ("OcrModelPage", "下载失败"): "Download Failed",
-    ("OcrModelPage", "模型 {0} 下载失败：\n{1}"): "Failed to download model {0}:\n{1}",
+    ("OcrModelPage", "模型 {0} 下载失败："): "Failed to download model {0}:",
+    ("OcrModelPage", "请检查网络后重试，或手动下载文件放置到 {0}"): "Check your network connection and try again, or download the files manually to {0}",
+    ("OcrModelPage", "失败日志:"): "Failure log:",
 
     # ── TrayIcon ──
     ("TrayIcon", "PixOCR - 桌面OCR工具"): "PixOCR - Desktop OCR Tool",
