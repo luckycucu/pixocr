@@ -9,7 +9,8 @@ import os
 import sys
 import unittest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("offscreen")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:

@@ -19,7 +19,8 @@ from ctypes import wintypes
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 本测试依赖真实 Windows 消息循环（WM_HOTKEY / 键盘钩子），不能用 offscreen
-os.environ.setdefault("QT_QPA_PLATFORM", "windows")
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest

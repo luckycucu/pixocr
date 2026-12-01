@@ -23,6 +23,9 @@ import subprocess
 import sys
 import time
 
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
+
 PAYLOAD_A = "PoC写入测试ABC-123\n第二行中文ok"   # 剪贴板 + Ctrl+V（含换行/中文）
 PAYLOAD_B = "UNICODE-DIRECT-注入456"            # KEYEVENTF_UNICODE 直接注入
 PAYLOAD_C = "WM_PASTE-MSG789"                   # WM_PASTE 消息投递

@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPalette

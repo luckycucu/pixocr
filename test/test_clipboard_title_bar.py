@@ -15,7 +15,8 @@ store 用最小桩，不触碰真实用户配置。
 import os
 import sys
 
-os.environ.setdefault("QT_QPA_PLATFORM", "windows")
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from PySide6.QtCore import Qt, QPoint

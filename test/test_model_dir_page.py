@@ -17,6 +17,8 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 # 页面重置/修改会写配置，重定向到临时目录避免污染真实 ~/.pixocr/config.json
 from pixocr.utils.config import AppConfig

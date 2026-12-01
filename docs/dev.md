@@ -88,7 +88,8 @@ python test/test_translate.py
 ```
 
 - 涉及真实抓屏、全局热键、托盘的用例需要交互式 Windows 会话，CI 上请只挑纯逻辑用例（如 `test_translate.py`、`test_ocr_corrections.py`）。
-- `test/t_hotkey_advanced.py` 例外：它需要 `windows` 平台插件（自己 `setdefault`，不用 offscreen），会真实注册系统热键并用 `keybd_event` 合成 Ctrl+Alt+Shift+F15，跑时会短暂抢占该组合键。
+- `test/t_hotkey_advanced.py` 例外：它需要 `windows` 平台插件（不使用 offscreen），会真实注册系统热键并用 `keybd_event` 合成 Ctrl+Alt+Shift+F15，跑时会短暂抢占该组合键。
+- 所有 GUI 测试在创建 `QApplication` 前经 `test/_qt_platform.py` 校正 `QT_QPA_PLATFORM`：外部残留的非法平台值（如 Linux 的 `xcb`、带空格的 `"xcb "`）会回退到脚本期望的平台，避免 Qt 弹出「no Qt platform plugin could be initialized」错误框。
 - 新增图形交互功能时，优先把可断言的逻辑下沉到 `core/`，在 `test/` 里针对 core 写用例。
 
 ## 国际化

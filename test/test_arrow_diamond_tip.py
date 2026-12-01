@@ -4,6 +4,8 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 from PySide6.QtGui import QGuiApplication, QImage, QColor, QPainter
 from PySide6.QtCore import QPointF

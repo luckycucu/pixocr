@@ -23,8 +23,9 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# 本测试依赖真实窗口平台（焦点/注入），禁用 offscreen
-os.environ.pop("QT_QPA_PLATFORM", None)
+# 本测试依赖真实窗口平台（焦点/注入），强制 windows 并清除外部非法平台值
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 RESULT_NAME = "result.txt"
 TARGET_NAME = "target.txt"

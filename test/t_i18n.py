@@ -13,6 +13,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QCoreApplication, QT_TRANSLATE_NOOP
