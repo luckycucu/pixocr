@@ -3,11 +3,13 @@
 
 只导入 oxocr.registry（不触发 numpy / onnxruntime），提供：
 - ensure_default_model_dir：启用模型目录（写 OXOCR_MODEL_DIR 环境变量，
-  应用内配置 > 外部环境变量 > 默认目录），并把旧目录 ~/.oxocr/models
-  的已下载模型一次性迁移过来，应用启动时调用
+  应用内配置 > 外部环境变量 > 默认目录），应用启动时调用；不做旧目录迁移
 - default_model_dir：默认模型目录（源码运行 <项目根>/models，打包后 <exe>/models)
 - set_model_dir：切换模型目录（设置页修改/重置，立即生效无需重启）
-- copy_model_files：模型文件复制（跳过已有，原子写入，按文件回报进度）
+- migrate_legacy_models：旧目录 ~/.oxocr/models 的已下载模型一次性迁移，
+  仅在设置页切换模型目录时调用
+- copy_model_files：模型文件复制（跳过已有与 .cache 等元数据，原子写入，
+  按文件回报进度）
 - normalize_model_id：配置值校验/旧值映射（旧版 PP-OCRv6_* → oxocr id）
 - list_model_infos：模型清单（含安装状态），供「OCR模型」设置页卡片
 - get_model_detail：单模型详情（体积/许可证/星级等，来自 ModelSpec）
@@ -38,6 +40,7 @@ __all__ = [
     "default_model_dir",
     "ensure_default_model_dir",
     "set_model_dir",
+    "migrate_legacy_models",
     "copy_model_files",
     "resolve_model_dir",
     "download_model",
@@ -333,17 +336,15 @@ _ensured = False
 
 
 def ensure_default_model_dir(configured: str | Path | None = None) -> Path:
-    """启用模型目录并迁移旧目录的已下载模型（幂等，可在任意时机调用）。
+    """启用模型目录并写回环境变量（幂等，可在任意时机调用）。
 
     目录优先级：应用内配置（设置页修改，configured 参数）> 外部
     OXOCR_MODEL_DIR 环境变量 > default_model_dir()。oxocr 每次解析
     模型目录都读该环境变量，下载/安装状态/删除/设置页展示全链路生效。
 
-    仅当选中默认目录（未做任何显式配置）时，把旧默认目录
-    （OXOCR_CACHE_DIR 或 ~/.oxocr）下 models 的模型文件一次性复制
-    过来（目标已有的文件跳过，避免覆盖）；用户显式指定的目录由设置页
-    「修改目录」的复制流程接管。迁移失败不抛出（模型可随时重新下载），
-    目录启用不受影响。
+    启动时只启用目录，**不**从旧目录 ~/.oxocr/models 迁移模型——旧目录
+    里的模型可能远超发布所需，默认打开就整目录复制会污染安装目录。
+    迁移只在设置页切换模型目录时由 migrate_legacy_models 显式触发。
     """
     global _ensured
     with _ENSURE_LOCK:
@@ -358,10 +359,6 @@ def ensure_default_model_dir(configured: str | Path | None = None) -> Path:
             return Path(os.environ["OXOCR_MODEL_DIR"])
         target = default_model_dir()
         os.environ["OXOCR_MODEL_DIR"] = str(target)
-        try:
-            _migrate_legacy_models(target)
-        except Exception:  # noqa: BLE001 迁移失败不阻断启动
-            pass
         return target
 
 
@@ -376,19 +373,30 @@ def set_model_dir(path: str | Path) -> Path:
     return target
 
 
+# 不进新目录的元数据：HF 缓存（.cache/huggingface/... 的 .metadata）、
+# .gitignore、下载中断残留的 .part 等。模型目录本身是"纯权重"语义，
+# 复制/迁移时一律跳过以「.」开头的路径段与 .part 文件。
+def _is_metadata_rel(rel: Path) -> bool:
+    if rel.suffix == ".part":
+        return True
+    return any(part.startswith(".") for part in rel.parts)
+
+
 def copy_model_files(src: str | Path, target: str | Path,
                      *, progress: Callable[[int, int], None] | None = None
                      ) -> int:
-    """把 src 模型目录的全部模型文件复制到 target（目标已有文件跳过）。
+    """把 src 模型目录的模型文件复制到 target（目标已有文件跳过）。
 
-    保持相对子目录结构；先写临时文件再原子改名，避免半截文件被安装
-    状态检查误判为已安装。progress(done, total) 按文件数回报。
+    跳过 .cache 等元数据（见 _is_metadata_rel）；保持相对子目录结构；
+    先写临时文件再原子改名，避免半截文件被安装状态检查误判为已安装。
+    progress(done, total) 按文件数回报。
     返回实际复制的文件数；src 不存在时返回 0。
     """
     src, target = Path(src), Path(target)
     if not src.is_dir() or src.resolve() == target.resolve():
         return 0
-    files = [f for f in src.rglob("*") if f.is_file()]
+    files = [f for f in src.rglob("*")
+             if f.is_file() and not _is_metadata_rel(f.relative_to(src))]
     total = len(files)
     copied = 0
     for i, f in enumerate(files):
@@ -407,14 +415,25 @@ def copy_model_files(src: str | Path, target: str | Path,
     return copied
 
 
-def _migrate_legacy_models(target: Path) -> None:
-    """旧默认模型目录 → 新默认目录的一次性复制（缺啥补啥，可中断续传）。"""
+def migrate_legacy_models(target: str | Path, *,
+                          progress: Callable[[int, int], None] | None = None
+                          ) -> int:
+    """把旧默认模型目录（~/.oxocr/models）的已下载模型一次性复制到 target。
+
+    只在设置页「切换模型目录」时调用（启动不再自动迁移）：旧目录是
+    XPin 1.x 的模型位置，用户主动换目录时顺带把那里的模型补齐到新目录，
+    避免换目录后还要重新下载。缺啥补啥、可中断续传；全部成功才写
+    .models-migrated 标记，此后再切换不再重复复制。
+    返回实际复制的文件数；旧目录不存在/与目标同目录/已迁移过时返回 0。
+    """
     legacy_root = os.environ.get("OXOCR_CACHE_DIR") or str(Path.home() / ".oxocr")
     src = Path(legacy_root) / "models"
+    target = Path(target)
     if not src.is_dir() or src.resolve() == target.resolve():
-        return
+        return 0
     if (target / _MIGRATE_MARKER).exists():
-        return
-    copy_model_files(src, target)
+        return 0
+    copied = copy_model_files(src, target, progress=progress)
     target.mkdir(parents=True, exist_ok=True)
     (target / _MIGRATE_MARKER).write_text("", encoding="utf-8")
+    return copied

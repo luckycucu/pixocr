@@ -2,7 +2,8 @@
 """OcrModelPage「模型目录」文本框交互回归（样式同保存页默认路径）：
 - 目录行 = 文本框 + 「浏览...」按钮，文本框回显当前目录
 - 文本提交（回车/失焦）→ 弹窗确定 → 后台线程复制当前模型文件到新目录
-  （跳过已有）→ 完成后统一切换环境变量 + 持久化 ocr/model_dir + 刷新
+  （跳过已有与 .cache 等元数据）→ 旧目录 ~/.oxocr/models 一次性补齐
+  → 完成后统一切换环境变量 + 持久化 ocr/model_dir + 刷新
 - 「浏览...」选完目录走同一确认流程
 - 弹窗取消 / 同目录 → 不修改、不复制，文本框回显当前目录
 - 复制失败 → 不切换、控件恢复、警告弹窗
@@ -63,10 +64,15 @@ def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
 
     saved_env = os.environ.get("OXOCR_MODEL_DIR")
+    saved_cache = os.environ.get("OXOCR_CACHE_DIR")
     orig_dialog = page_mod.QFileDialog.getExistingDirectory
     orig_confirm = page_mod.message_dialog.confirm
     orig_show_error = page_mod.message_dialog.show_error
     try:
+        # 旧模型目录隔离：默认指向不存在的临时路径，绝不触碰真实
+        # ~/.oxocr/models（切换目录会触发那里的迁移）
+        os.environ["OXOCR_CACHE_DIR"] = os.path.join(
+            tempfile.mkdtemp(prefix="pixocr_md_cache_"), "none")
         # ── 1. 构建页面：文本框 + 浏览按钮，回显当前目录 ──
         cur_dir = tempfile.mkdtemp(prefix="pixocr_md_cur_")
         os.environ["OXOCR_MODEL_DIR"] = cur_dir
@@ -113,6 +119,30 @@ def main() -> int:
                     "rb").read() == b"rec", "缺失文件应复制"
         assert not [p for p in page_mod.Path(new_dir).rglob("*.part")], \
             "不应残留 .part 临时文件"
+
+        # ── 2b. 切换目录时迁移旧目录模型（跳过 .cache 元数据）──
+        legacy_root = tempfile.mkdtemp(prefix="pixocr_md_legacy_")
+        _make_model_dir(os.path.join(legacy_root, "models"), {
+            "pix2text-mfr-quantized/encoder_model.onnx": b"enc",
+            ".cache/huggingface/download/encoder_model.onnx.metadata": b"{}",
+        })
+        os.environ["OXOCR_CACHE_DIR"] = legacy_root
+        migrate_dir = os.path.join(tempfile.mkdtemp(prefix="pixocr_md_mig_"), "m")
+        page._update_dir_edit()   # 当前目录已是 new_dir
+        page.edit_model_dir.setText(migrate_dir)
+        page._change_model_dir()
+        assert _wait_until(lambda: page._copy_worker is None), \
+            "迁移流程复制线程未在超时内完成"
+        assert os.path.exists(os.path.join(
+            migrate_dir, "pix2text-mfr-quantized", "encoder_model.onnx")), \
+            "旧目录模型应迁移到新目录"
+        assert not os.path.exists(os.path.join(migrate_dir, ".cache")), \
+            "不应迁移 .cache 元数据目录"
+        assert os.path.exists(os.path.join(migrate_dir, mr._MIGRATE_MARKER)), \
+            "迁移完成应写一次性标记"
+        # 隔离后续步骤：恢复为不存在的旧目录
+        os.environ["OXOCR_CACHE_DIR"] = os.path.join(
+            tempfile.mkdtemp(prefix="pixocr_md_cache_"), "none")
 
         # ── 3. 浏览确定 → 同一确认流程 ──
         another = os.path.join(tempfile.mkdtemp(prefix="pixocr_md_browse_"), "m")
@@ -188,6 +218,10 @@ def main() -> int:
         page_mod.QFileDialog.getExistingDirectory = orig_dialog
         page_mod.message_dialog.confirm = orig_confirm
         page_mod.message_dialog.show_error = orig_show_error
+        if saved_cache is not None:
+            os.environ["OXOCR_CACHE_DIR"] = saved_cache
+        elif "OXOCR_CACHE_DIR" in os.environ:
+            del os.environ["OXOCR_CACHE_DIR"]
         if saved_env is not None:
             os.environ["OXOCR_MODEL_DIR"] = saved_env
         elif "OXOCR_MODEL_DIR" in os.environ:

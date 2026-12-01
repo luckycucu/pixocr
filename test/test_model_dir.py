@@ -1,6 +1,7 @@
 # test/test_model_dir.py
-"""模型目录默认值与一次性迁移回归：默认 <项目根>/models（打包后 <exe>/models）、
-OXOCR_MODEL_DIR 尊重显式配置、旧目录 ~/.oxocr/models 缺啥补啥复制 + 中断续传。
+"""模型目录默认值与旧目录迁移回归：默认 <项目根>/models（打包后 <exe>/models）、
+OXOCR_MODEL_DIR 尊重显式配置、启动不做迁移、设置页切换时旧目录
+~/.oxocr/models 缺啥补啥复制 + 中断续传、复制跳过 .cache 等元数据。
 
 纯逻辑测试（无 Qt 渲染）：sys.frozen 用猴子补丁模拟，旧目录用 OXOCR_CACHE_DIR
 指向临时目录，绝不触碰真实用户目录与真实模型文件。
@@ -87,13 +88,13 @@ def main() -> int:
         _reset_ensure_state()
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            orig_migrate = mr._migrate_legacy_models
-            mr._migrate_legacy_models = (
+            orig_migrate = mr.migrate_legacy_models
+            mr.migrate_legacy_models = (
                 lambda target: calls.append(target))
             try:
                 mr.ensure_default_model_dir(configured=str(Path(tmp) / "cfg"))
             finally:
-                mr._migrate_legacy_models = orig_migrate
+                mr.migrate_legacy_models = orig_migrate
             assert calls == [], "应用内配置不应触发旧目录迁移"
 
         # ── 4d. set_model_dir：切换立即生效，空值回退默认 ──
@@ -109,13 +110,19 @@ def main() -> int:
         if saved_env_dir is not None:
             os.environ["OXOCR_MODEL_DIR"] = saved_env_dir
 
-        # ── 4e. copy_model_files：返回复制数、进度回报、跳过已有 ──
+        # ── 4e. copy_model_files：返回复制数、进度回报、跳过已有与元数据 ──
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             src = root / "src" / "models"
             (src / "fam").mkdir(parents=True)
             (src / "a.onnx").write_bytes(b"a")
             (src / "fam" / "b.onnx").write_bytes(b"b")
+            # 元数据/缓存：不应进入新目录
+            (src / ".cache" / "huggingface" / "download").mkdir(parents=True)
+            (src / ".cache" / "huggingface" / "download" / "a.onnx.metadata").write_bytes(b"{}")
+            (src / ".cache" / "huggingface" / "CACHEDIR.TAG").write_bytes(b"tag")
+            (src / ".gitignore").write_bytes(b"*")
+            (src / "half.onnx.part").write_bytes(b"half")
             dst = root / "dst" / "models"
             (dst / "a.onnx").parent.mkdir(parents=True)
             (dst / "a.onnx").write_bytes(b"a-kept")  # 已有 → 跳过
@@ -125,6 +132,9 @@ def main() -> int:
             assert n == 1, f"应实际复制 1 个文件（已有跳过），实际 {n}"
             assert (dst / "a.onnx").read_bytes() == b"a-kept", "已有文件不覆盖"
             assert (dst / "fam" / "b.onnx").read_bytes() == b"b", "子结构保持"
+            assert not (dst / ".cache").exists(), "不应复制 .cache 缓存目录"
+            assert not (dst / ".gitignore").exists(), "不应复制隐藏元数据文件"
+            assert not (dst / "half.onnx.part").exists(), "不应复制 .part 残留"
             assert marks, "进度应被回报"
             assert marks[-1] == (2, 2), f"进度应报满 {marks[-1]}"
             assert not list(dst.rglob("*.part")), "无 .part 残留"
@@ -132,19 +142,19 @@ def main() -> int:
             assert mr.copy_model_files(root / "nope", dst) == 0
             assert mr.copy_model_files(dst, dst) == 0
 
-        # ── 5. ensure：进程内幂等（第二次不再执行迁移逻辑）──
+        # ── 5. ensure：进程内幂等，且启动不迁移旧目录模型 ──
         _reset_ensure_state()
         os.environ.pop("OXOCR_MODEL_DIR", None)
         calls = []
-        orig_migrate = mr._migrate_legacy_models
-        mr._migrate_legacy_models = (
-            lambda target: calls.append(target))
+        orig_migrate = mr.migrate_legacy_models
+        mr.migrate_legacy_models = (
+            lambda *a, **k: calls.append(a) or 0)
         try:
             mr.ensure_default_model_dir()
             mr.ensure_default_model_dir()
         finally:
-            mr._migrate_legacy_models = orig_migrate
-        assert len(calls) == 1, f"迁移应进程内只执行一次，实际 {len(calls)} 次"
+            mr.migrate_legacy_models = orig_migrate
+        assert calls == [], f"启动启用目录不应迁移旧模型，实际 {len(calls)} 次"
 
         # ── 6. 迁移：缺啥补啥、保持相对结构、已有文件跳过、写标记、无 .part 残留 ──
         _reset_ensure_state()
@@ -164,7 +174,7 @@ def main() -> int:
             (target / "rapid-ocr" / "PP-OCRv6" / "rec" / "rec.onnx").write_bytes(b"rec-new")
             os.environ["OXOCR_CACHE_DIR"] = str(root / "legacy")
 
-            mr._migrate_legacy_models(target)
+            mr.migrate_legacy_models(target)
             assert (target / "rapid-ocr" / "PP-OCRv6" / "det" / "det.onnx").read_bytes() == b"det", \
                 "子目录相对结构应保持"
             assert (target / "rapid-ocr" / "PP-OCRv6" / "rec" / "rec.onnx").read_bytes() == b"rec-new", \
@@ -176,11 +186,11 @@ def main() -> int:
 
             # ── 7. 迁移：标记落盘后旧目录新增/删除不再跟随（一次性语义）──
             (legacy / "rapid-ocr" / "PP-OCRv6" / "det" / "det.onnx").unlink()
-            mr._migrate_legacy_models(target)
+            mr.migrate_legacy_models(target)
             assert (target / "rapid-ocr" / "PP-OCRv6" / "det" / "det.onnx").exists(), \
                 "标记后旧目录删除不应导致目标文件被删"
             (legacy / "new-model.onnx").write_bytes(b"new")
-            mr._migrate_legacy_models(target)
+            mr.migrate_legacy_models(target)
             assert not (target / "new-model.onnx").exists(), \
                 "标记后旧目录新增文件不应再复制"
 
@@ -206,7 +216,7 @@ def main() -> int:
             shutil.copy2 = _flaky
             try:
                 try:
-                    mr._migrate_legacy_models(target)
+                    mr.migrate_legacy_models(target)
                 except OSError:
                     pass
             finally:
@@ -215,7 +225,7 @@ def main() -> int:
                 "中断后不应写标记"
             assert (target / "a.onnx").exists(), "已完成的文件保留"
 
-            mr._migrate_legacy_models(target)  # 重跑续传
+            mr.migrate_legacy_models(target)  # 重跑续传
             assert (target / mr._MIGRATE_MARKER).exists(), "续传完成后应写标记"
             assert (target / "b.onnx").read_bytes() == b"b.onnx", "缺失文件应补齐"
             assert not list(target.rglob("*.part")), "续传后不应残留 .part"
@@ -223,11 +233,11 @@ def main() -> int:
         # ── 9. 迁移：旧目录不存在 / 与目标同目录 → 静默跳过 ──
         _reset_ensure_state()
         os.environ["OXOCR_CACHE_DIR"] = "Z:\\nonexistent-oxocr"
-        mr._migrate_legacy_models(Path(tempfile.gettempdir()) / "pixocr-md-selfcheck")
+        mr.migrate_legacy_models(Path(tempfile.gettempdir()) / "pixocr-md-selfcheck")
         with tempfile.TemporaryDirectory() as tmp:
             same = Path(tmp) / "models"
             same.mkdir()
-            mr._migrate_legacy_models(same)  # src==target 直接跳过
+            mr.migrate_legacy_models(same)  # src==target 直接跳过
             assert not (same / mr._MIGRATE_MARKER).exists(), "同目录跳过不应写标记"
     finally:
         env.cleanup()

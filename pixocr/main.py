@@ -115,9 +115,8 @@ class PixOCRApp:
         self.config = AppConfig()
         # 开机自启接管：注册表项缺失或指向旧路径时改为当前版本（静默，仅日志）
         self.config.sync_autostart()
-        # 启用模型目录（设置页配置 > 默认 <项目根>/models，打包后 <exe>/models）
-        # 并把旧目录 ~/.oxocr/models 已下载的模型一次性迁移过来；
-        # 必须在任何 oxocr 调用前生效（引擎/下载均为懒加载，此处最早）
+        # 启用模型目录（设置页配置 > 默认 <项目根>/models，打包后 <exe>/models）；
+        # 启动不做旧目录迁移，必须在任何 oxocr 调用前生效（引擎/下载均为懒加载）
         ensure_default_model_dir(
             configured=self.config.get_str("ocr/model_dir"))
         self.overlay = None

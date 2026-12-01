@@ -11,12 +11,12 @@
 - 当前使用模型（ocr/model）在 OCR 窗口的「模型选项」菜单中选择，
   卡片以「使用中」徽标展示，识别时由引擎适配层取用。
 
-模型文件统一存放在模型目录（默认 <项目根>/models，打包后 <exe>/models；
-应用启动时把旧目录 ~/.oxocr/models 的已下载模型一次性迁移过来）。
+模型文件统一存放在模型目录（默认 <项目根>/models，打包后 <exe>/models）。
 目录行样式同保存页「默认路径」：文本框 + 浏览...，提交（回车/失焦/
-浏览确定）后弹窗确认，先把当前模型文件复制到新目录（跳过已有文件，
-后台线程 + 进度），再切换并持久化到 ocr/model_dir，环境变量
-OXOCR_MODEL_DIR 即时同步、无需重启。
+浏览确定）后弹窗确认，先把当前模型文件复制到新目录（跳过已有文件与
+.cache 等元数据，后台线程 + 进度），再把旧目录 ~/.oxocr/models 的模型
+一次性补齐过来，最后切换并持久化到 ocr/model_dir，环境变量
+OXOCR_MODEL_DIR 即时同步、无需重启。启动时只启用目录，不做迁移。
 """
 from __future__ import annotations
 
@@ -41,6 +41,7 @@ from pixocr.core.ocr.model_registry import (
     installed_names,
     lang_order_key,
     list_model_infos,
+    migrate_legacy_models,
     model_files,
     resolve_model_dir,
     set_model_dir,
@@ -241,9 +242,10 @@ class ModelDownloadWorker(QThread):
 
 
 class ModelCopyWorker(QThread):
-    """模型目录切换的复制线程（阻塞调用 copy_model_files）。
+    """模型目录切换的复制线程（阻塞调用 copy_model_files + 旧目录迁移）。
 
-    把当前模型目录全部文件复制到新目录（跳过目标已有文件），
+    把当前模型目录的模型文件复制到新目录（跳过目标已有文件与 .cache
+    等元数据），再把旧默认目录 ~/.oxocr/models 的模型一次性补齐过去；
     progress 按文件数回报 (已完成, 总数)；复制期间目录本身不切换，
     完成后由页面统一切换并刷新，避免中间态卡片误显示未安装。
     """
@@ -258,13 +260,20 @@ class ModelCopyWorker(QThread):
         self._target = str(target)
 
     def run(self):
+        def _report(done: int, total: int):
+            self.progress.emit(done, total)
+
         try:
-            n = copy_model_files(
-                self._src, self._target,
-                progress=lambda d, t: self.progress.emit(d, t))
+            n = copy_model_files(self._src, self._target, progress=_report)
         except Exception as e:  # noqa: BLE001 磁盘满/权限等均透传展示
             self.failed.emit(str(e) or type(e).__name__)
             return
+        # 旧目录迁移属于「换目录时的额外补全」：失败不阻断目录切换，
+        # 已复制的当前模型文件仍然可用，缺失模型可随时重新下载
+        try:
+            n += migrate_legacy_models(self._target, progress=_report)
+        except Exception:  # noqa: BLE001 迁移失败不阻断切换
+            pass
         self.finished_ok.emit(n)
 
 
