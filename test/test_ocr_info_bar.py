@@ -2,7 +2,7 @@
 """OCR 信息栏回归测试：底部模型名 + 耗时│分割线│行数字符 布局。
 
 - 模型名固定在信息栏左侧（原耗时位置），取自配置 ocr_model，
-  悬浮提示显示注册表中文描述名；切换模型后同步刷新；
+  切换模型后同步刷新；
 - 耗时移到「行数 字符数」左侧，两者之间有竖线分割（ocrInfoSep），
   浅/深主题下分割线在卡片底色上均可见（grab 像素采样）；
 - 超长模型 id 中段省略，不挤压右侧耗时/统计。
@@ -19,7 +19,8 @@ import sys
 import time
 import tempfile
 
-os.environ.setdefault("QT_QPA_PLATFORM", "windows")
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from PySide6.QtCore import Qt, QPoint, QThread, Signal
@@ -31,7 +32,6 @@ app = QApplication([])
 from pixocr.ui.styles import style
 style.set_active("light")
 
-from pixocr.core.ocr.model_registry import display_name
 import pixocr.ui.ocr_dialog as m
 from pixocr.ui.ocr_dialog import OcrToolWindow
 from pixocr.ui.ocr.left_panel import LeftPanel
@@ -114,12 +114,10 @@ def pos_in(host, w):
     return w.mapTo(host, QPoint(0, 0))
 
 
-# ── 1) 模型名在信息栏左侧，取自配置，悬浮提示为中文名 ──
+# ── 1) 模型名在信息栏左侧，取自配置 ──
 assert lp.model_label.text() == "duguang_ocr_large", \
     f"模型名未显示: {lp.model_label.text()!r}"
-assert lp.model_label.toolTip() == "读光 large（均衡）", \
-    f"悬浮提示不符: {lp.model_label.toolTip()!r}"
-print("[1] 模型名显示与悬浮提示 OK")
+print("[1] 模型名显示 OK")
 
 # ── 2) 布局：模型名 …… 耗时 │ 行数字符（同一行，耗时在统计左侧） ──
 sep = win.findChild(QFrame, "ocrInfoSep")
@@ -158,13 +156,12 @@ assert "字符" in win.stats_label.text(), \
 assert win.model_label.text() == "duguang_ocr_large", "结果回填不应影响模型名"
 print("[4] 识别结果回填 OK")
 
-# ── 5) 切换模型：模型名/悬浮提示同步刷新，并重开识别 ──
+# ── 5) 切换模型：模型名同步刷新，并重开识别 ──
 n_workers = len(all_workers)
 win._on_model_selected("duguang_ocr_max")
 assert cfg.ocr_model == "duguang_ocr_max", "切换模型应写回配置"
 assert win.model_label.text() == "duguang_ocr_max", \
     f"模型名未刷新: {win.model_label.text()!r}"
-assert win.model_label.toolTip() == "读光 max（效果最好）"
 assert len(all_workers) == n_workers + 1, "切换模型应重开识别"
 print("[5] 切换模型同步刷新 OK")
 
@@ -201,13 +198,13 @@ print(f"[6] 深色主题分割线可见 OK（底色{dbg} 线{dline}）")
 
 style.set_active("light")
 
-# ── 7) 超长模型 id：中段省略，不挤压布局；未知 id 无悬浮提示 ──
+# ── 7) 超长模型 id：中段省略，不挤压布局；模型名无悬浮提示 ──
 long_id = "ppocrv4_" + "x" * 120
 panel = LeftPanel(config=CfgStub(_tmp_hist, model=long_id))
 panel.update_model_label()
 t = panel.model_label.text()
 assert len(t) < len(long_id) and "…" in t, f"超长 id 应中段省略: {t!r}"
-assert panel.model_label.toolTip() == "", "未知 id 无中文名，悬浮提示应为空"
+assert panel.model_label.toolTip() == "", "模型名不应再有悬浮提示"
 print("[7] 超长模型 id 中段省略 OK")
 
 # ── 清理：等待全部 FakeWorker 结束，避免线程运行中被销毁 ──

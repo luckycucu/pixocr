@@ -776,7 +776,6 @@ QLabel#infoName {
     font-size: 16px;
     font-weight: 600;
 }
-QLabel#infoNameZh { color: #86909C; font-size: 12px; }
 QLabel#infoStatus {
     font-size: 12px;
     padding: 2px 10px;

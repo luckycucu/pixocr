@@ -45,7 +45,6 @@ __all__ = [
     "installed_names",
     "is_installed",
     "is_latex_model",
-    "display_name",
 ]
 
 DEFAULT_MODEL_ID = "ppocrv6_small"
@@ -142,7 +141,6 @@ def list_model_infos(*, family: str | None = None,
         {
             "name": m.name,
             "family": m.family,
-            "name_chinese": m.name_chinese,
             "languages": tuple(m.languages),
             "installed": m.installed,
             "downloadable": m.downloadable,
@@ -160,7 +158,6 @@ def get_model_detail(name: str) -> dict:
     return {
         "name": spec.name,
         "family": spec.family,
-        "name_chinese": spec.name_chinese or spec.name,
         "model_type": spec.model_type,
         "languages": tuple(spec.languages),
         "languages_chinese": tuple(spec.languages_chinese),
@@ -245,17 +242,6 @@ def is_latex_model(name: str) -> bool:
         return "latex" in tuple(resolve_spec(name).languages)
     except Exception:  # noqa: BLE001 注册表缺失/未知模型 id
         return False
-
-
-def display_name(name: str) -> str:
-    """模型的展示名（注册表中文描述名优先，未知 id 回退原始 id）。"""
-    try:
-        from oxocr.registry.registry import resolve_spec
-
-        spec = resolve_spec(name)
-        return str(spec.name_chinese or spec.name or name)
-    except Exception:  # noqa: BLE001 注册表缺失/未知模型 id
-        return name
 
 
 def model_paths(name: str) -> tuple[Path, ...]:

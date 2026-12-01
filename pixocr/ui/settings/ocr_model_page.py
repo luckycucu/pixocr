@@ -516,7 +516,7 @@ class ModelInfoDialog(QDialog):
         outer.addLayout(btns)
 
     def _header_card(self, installed: bool, is_current: bool) -> QFrame:
-        """头部卡片：英文名 + 状态徽标，下方中文描述名。"""
+        """头部卡片：英文名 + 状态徽标。"""
         card = QFrame()
         card.setObjectName("infoHeader")
         lay = QVBoxLayout(card)
@@ -541,12 +541,6 @@ class ModelInfoDialog(QDialog):
         row.addWidget(chip)
         lay.addLayout(row)
 
-        zh = str(self._detail.get("name_chinese") or "")
-        if zh and zh != self._info["name"]:
-            lbl = QLabel(zh)
-            lbl.setObjectName("infoNameZh")
-            lbl.setWordWrap(True)
-            lay.addWidget(lbl)
         return card
 
     def _basic_card(self) -> QFrame:

@@ -11,6 +11,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from _qt_platform import ensure_qt_platform
+ensure_qt_platform("windows")
 
 # 页面构建/重置会写配置，重定向到临时目录避免污染真实 ~/.pixocr/config.json；
 # 模型目录同样指向临时目录，安装/删除测试不触碰真实 ~/.oxocr
@@ -79,7 +81,7 @@ def main() -> int:
     row_date = grid.getItemPosition(grid.indexOf(card.lbl_date))[0]
     row_langs = grid.getItemPosition(grid.indexOf(card.lbl_langs))[0]
     assert row_date == 1, "开源日期应在第二行"
-    assert card.lbl_date.text() == "开源日期：2026-06-11", \
+    assert card.lbl_date.text() == "开源日期：2026-06-18", \
         f"第二行左侧应为「开源日期：+日期」，得到 {card.lbl_date.text()}"
     assert row_langs == 2, "语言须在第三行"
     print("[1] 卡片三行布局与英文名称/支持语言正确")
@@ -236,7 +238,7 @@ def main() -> int:
     assert not page._cards["ppocrv6_small"].installed, "被删模型应为未下载"
     assert page._cards["ppocrv6_tiny"].installed, \
         "共用 cls 的其他模型不应受影响"
-    # 两段排序：已下载（ppocrv6_tiny 2026-06-11 > duguang_ocr_small 2025-05-17）
+    # 两段排序：已下载（ppocrv6_tiny 2026-06-18 > duguang_ocr_small 2025-05-17）
     # 在前且按发布时间倒序；未下载部分同样倒序（anaksor 最新）
     order = list(page._cards)
     assert order[:2] == ["ppocrv6_tiny", "duguang_ocr_small"], \

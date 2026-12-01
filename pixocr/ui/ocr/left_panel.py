@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame, QMenu,
 )
 
-from pixocr.core.ocr.model_registry import display_name, installed_names, is_latex_model
+from pixocr.core.ocr.model_registry import installed_names, is_latex_model
 from pixocr.ui.app_icon import logo_pixmap
 from pixocr.ui.styles import style
 
@@ -222,9 +222,6 @@ class LeftPanel(QWidget):
         fm = self.model_label.fontMetrics()
         text = fm.elidedText(name, Qt.ElideMiddle, _MODEL_LABEL_MAX_W)
         self.model_label.setText(text)
-        # 悬浮提示补全：显示注册表中文描述名（与 id 不同时才有信息量）
-        self.model_label.setToolTip(
-            display_name(name) if name and display_name(name) != name else "")
 
     # ── 排版模式（编辑区右键菜单） ────────────
     def set_result(self, result):
